@@ -4,7 +4,7 @@ Packa upp MELACS.ZIP på datorn. Öppna mappen i OpenPLC Editor 4.
 Editorn är ett program på datorn. Den finns inte som en sida i webbläsaren.
 
 Runtime på Rock 5B
-  Adress 192.168.50.60
+  Adress melacs.local
   Port 8443, https
   Välj OpenPLC Runtime v4. Editorn frågar efter runtime-kontot.
 

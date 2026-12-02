@@ -7,7 +7,7 @@ function endpoint() {
     return challengerEndpoint();
   } catch {
     return {
-      host: process.env.CHALLENGER_HOST || "192.168.50.22",
+      host: process.env.CHALLENGER_HOST || "",
       port: Number(process.env.CHALLENGER_PORT || 502),
     };
   }
@@ -36,8 +36,8 @@ function blank(note) {
   };
 }
 
-let current = blank("söker");
-let modbus = createModbus(host, port);
+let current = host ? blank("söker") : null;
+let modbus = host ? createModbus(host, port) : null;
 let lastGoodAt = 0;
 
 function localNote(err) {
@@ -46,8 +46,16 @@ function localNote(err) {
 
 async function poll() {
   const next = endpoint();
-  if (next.host !== host || next.port !== port) {
-    modbus.reset();
+  if (!next.host) {
+    if (modbus) modbus.reset();
+    host = "";
+    port = next.port;
+    modbus = null;
+    current = null;
+    return;
+  }
+  if (next.host !== host || next.port !== port || !modbus) {
+    if (modbus) modbus.reset();
     host = next.host;
     port = next.port;
     modbus = createModbus(host, port);

@@ -6,24 +6,27 @@ import crypto from "node:crypto";
 
 const file = process.env.MELACS_BOARDS || "/var/lib/melacs/boards.json";
 
-// Kontorets DietPi (192.168.68.61) ska anpassas och bli SEAS central.
-// Tills dess visas Lilläng SEAS på hemmalådan i den rollen.
+function thisBoxHost() {
+  const fromEnv = String(process.env.MELACS_HOSTNAME || "").trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const name = fs.readFileSync("/etc/melacs/hostname", "utf8").trim();
+    if (name) return name.includes(".") ? name : `${name}.local`;
+  } catch {
+    // Ingen platsfil. En ny låda heter melacs tills installationen skriver namnet.
+  }
+  return "melacs.local";
+}
+
+// En ny anläggning är den här lådan och Melacs7. Sparade kort i boards.json ligger kvar.
+// SEAS central och Challenger läggs till när de finns, inte med en fast hemadress.
 const DEFAULTS = [
-  {
-    id: "seas-central",
-    name: "SEAS central",
-    kind: "Lilläng SEAS",
-    detail: "övervakar lokala nät",
-    host: "192.168.50.60",
-    port: 80,
-    builtin: true,
-  },
   {
     id: "seas-edge",
     name: "SEAS",
     kind: "Rock 5B",
     detail: "DietPi",
-    host: "192.168.50.60",
+    host: thisBoxHost(),
     port: 80,
     builtin: true,
   },
@@ -33,15 +36,6 @@ const DEFAULTS = [
     kind: "PIC32",
     detail: "I/O-slav",
     host: "192.168.1.160",
-    port: 502,
-    builtin: true,
-  },
-  {
-    id: "challenger",
-    name: "Challenger node",
-    kind: "RP2350",
-    detail: "WiFi I/O",
-    host: "192.168.50.22",
     port: 502,
     builtin: true,
   },
@@ -127,7 +121,7 @@ function save(boards) {
 export function challengerEndpoint() {
   const board = load().find((item) => item.id === "challenger");
   return {
-    host: board?.host || process.env.CHALLENGER_HOST || "192.168.50.22",
+    host: board?.host || process.env.CHALLENGER_HOST || "",
     port: board?.port || Number(process.env.CHALLENGER_PORT || 502),
   };
 }
@@ -167,7 +161,7 @@ export function addBoard(body) {
   const port = cleanPort(body.port, 502);
   if (!name) return { error: "Ange ett namn." };
   if (!kind) return { error: "Välj en typ." };
-  if (!host) return { error: "Ange en adress, till exempel 192.168.50.30." };
+  if (!host) return { error: "Ange en adress, till exempel 10.0.0.30." };
   const boards = load();
   if (boards.length >= 64) return { error: "Högst 64 enheter i schemat." };
   const board = {
@@ -238,6 +232,20 @@ function placeFound(boards, item) {
       builtin.detail = detail;
     }
     return changed;
+  }
+  if (item.builtinId && !boards.some((board) => board.id === item.builtinId)) {
+    if (boards.length >= 64) return false;
+    boards.push({
+      id: item.builtinId,
+      name,
+      kind,
+      detail,
+      host,
+      port,
+      builtin: false,
+      mac,
+    });
+    return true;
   }
   if (boards.length >= 64) return false;
   boards.push({

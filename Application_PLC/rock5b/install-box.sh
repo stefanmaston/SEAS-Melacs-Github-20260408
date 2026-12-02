@@ -196,7 +196,14 @@ sh "$HERE/install.sh"
 
 mkdir -p /etc/melacs /usr/local/sbin
 printf '%s\n%s\n' "$tag" "$sha" > /etc/melacs/release
-cat > /usr/local/sbin/melacs-update << 'EOF'
+if [ "${MELACS_PACKAGE:-}" = "1" ]; then
+  cat > /usr/local/sbin/melacs-update << 'EOF'
+#!/bin/sh
+echo "Uppdatera genom att köra install-site.sh i det nya paketet. Logg, lösenord och licens ligger kvar." >&2
+exit 1
+EOF
+else
+  cat > /usr/local/sbin/melacs-update << 'EOF'
 #!/bin/sh
 set -eu
 tmp=$(mktemp)
@@ -204,8 +211,13 @@ trap 'rm -f "$tmp"' EXIT
 curl -fsSL https://raw.githubusercontent.com/stefanmaston/SEAS-Melacs-Github-20260408/main/Application_PLC/rock5b/melacs-install.sh -o "$tmp"
 bash "$tmp"
 EOF
+fi
 chmod 755 /usr/local/sbin/melacs-update
 
 echo
 echo "Melacs $tag är installerad."
-echo "Uppdatera senare med melacs-update."
+if [ "${MELACS_PACKAGE:-}" = "1" ]; then
+  echo "Uppdatera senare med ett nytt paket: sh install-site.sh"
+else
+  echo "Uppdatera senare med melacs-update."
+fi

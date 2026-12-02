@@ -212,7 +212,7 @@ export function NetworkMap({ plant, canControl }) {
             </label>
             <label>
               Adress
-              <input value={draft.host} onChange={(event) => setDraft({ ...draft, host: event.target.value })} placeholder="192.168.50.30" />
+              <input value={draft.host} onChange={(event) => setDraft({ ...draft, host: event.target.value })} placeholder="10.0.0.30" />
             </label>
             <label>
               Port

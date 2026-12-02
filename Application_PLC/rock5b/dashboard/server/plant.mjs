@@ -357,7 +357,7 @@ export function attachPlant(middlewares) {
     const url = req.url || "";
     if (url.startsWith("/api/live") && req.method === "GET") {
       Promise.resolve(plant.snapshot()).then((snap) => {
-        send(res, 200, { ...snap, systems: [challengerSystem()] });
+        send(res, 200, { ...snap, systems: [challengerSystem()].filter(Boolean) });
       }).catch((err) => {
         send(res, 502, { error: err.message || "Melacs svarade inte" });
       });

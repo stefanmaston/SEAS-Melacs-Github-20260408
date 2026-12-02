@@ -1,0 +1,115 @@
+Melacs SEAS på DietPi
+======================
+
+Den här instruktionen hör till installationspaketet. DietPi ska redan vara
+installerad och första starten klar. Kommandot i paketet lägger sedan in
+Node, Docker, OpenPLC Runtime, FUXA, RustDesk, webbsidan och kopplingen
+till Melacs7. Lådan startar dem själv när strömmen kommer tillbaka.
+
+Paketet kan installeras på ett annat nät än det det byggdes på. Någon
+annan än den som byggde det kan göra installationen.
+
+Det som behövs
+--------------
+
+- Rock 5B med DietPi på SD-kortet.
+- Nätverkskabel till platsens switch.
+- Melacs7 i samma switch. Kortets adress är 192.168.1.160.
+- Internet via platsens router, första gången paketet körs.
+- En dator på samma nät, för att kopiera paketet och sedan öppna sidan.
+
+1. DietPi
+
+Flasha DietPi för Rock 5B med Balena Etcher. Starta lådan med nätverkskabeln
+i platsens switch och gör klart DietPi:s första start. Routern ska dela ut
+en adress med DHCP.
+
+Logga in som root. På en ny DietPi är lösenordet dietpi tills det byts vid
+första starten.
+
+2. Kablar
+
+Sätt Rocken och Melacs7 i samma switch och samma VLAN. Switchens
+klientisolering ska vara av. Kortet ska inte sitta bakom en egen router.
+
+Kortet använder 192.168.1.160. Platsens nät får inte vara 192.168.1.0/24.
+Många hemmaroutrar använder just det nätet. Byt då platsens LAN i routern,
+till exempel till 192.168.50.0/24, innan installationen körs.
+
+3. Kopiera paketet
+
+Hela mappen ska över till lådan, med skript, dashboard, sd_pack och den
+här filen. På lådan, som root:
+
+    scp -r "SEAS melacs OpenPLC" root@LÅDANS-ADRESS:/root/
+
+Byt LÅDANS-ADRESS mot den adress routern har gett lådan. Hemma är den
+192.168.50.60. Mappen kan också läggas på ett USB-minne som sticks i Rocken.
+
+4. Installera
+
+På lådan, som root, gå in i mappen och kör:
+
+    cd "/root/SEAS melacs OpenPLC"
+    sh install-site.sh
+
+En ensam låda heter sedan melacs. Finns redan en låda med det namnet på
+samma nät, ge den nya ett platsnamn med bokstäver a–z, siffror och
+bindestreck:
+
+    sh install-site.sh lillang
+
+Den lådan heter då melacs-lillang.
+
+Första gången hämtas programmen från nätet. Versionerna ligger fast i
+versions.env. Installationen tar en stund. Avslutas den med ett fel,
+rätta felet och kör samma kommando igen.
+
+5. Öppna sidan
+
+När installationen är klar skriver den ut två adresser. Öppna den i en
+webbläsare på en dator som sitter i samma switch:
+
+    http://melacs.local/
+
+Användes ett platsnamn blir det till exempel:
+
+    http://melacs-lillang.local/
+
+Namnet gäller på samma switch och samma VLAN. Från ett annat nät, bakom
+en annan router, används DHCP-adressen som installationen också skriver
+ut, till exempel:
+
+    http://192.168.50.60/
+
+Reservera den adressen i routern om den ska ligga stilla. Ingen port
+behöver öppnas i routern. Sidan fungerar när internet är nere. RustDesk
+är bara fjärrhjälp och ringer själv ut.
+
+6. OpenPLC Editor
+
+Editorn är ett program på en dator, inte en sida i lådan. Öppna mappen
+sd_pack i OpenPLC Editor 4. Välj OpenPLC Runtime v4 mot melacs.local
+port 8443. Användes ett platsnamn, peka på det namnet i stället, till
+exempel melacs-lillang.local.
+
+Uppdatera
+---------
+
+Kopiera det nya paketet till lådan och kör samma kommando igen. Logg,
+lösenord och licens på lådan ligger kvar. DietPi själv uppdateras med
+dietpi-update.
+
+Om installationen stannar
+-------------------------
+
+Platsens nät är 192.168.1.0/24.
+    Byt LAN i routern och kör sh install-site.sh igen.
+
+Sidan går inte att öppna med melacs.local.
+    Använd DHCP-adressen som skrevs ut. Datorn ska sitta i samma switch
+    som lådan.
+
+Melacs7 syns inte.
+    Kortet och Rocken ska sitta i samma switch, samma VLAN, utan
+    klientisolering. Kortet är 192.168.1.160.

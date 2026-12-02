@@ -4,6 +4,8 @@
 set -eu
 
 HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+# shellcheck disable=SC1091
+. "$HERE/site-net.sh"
 if [ -f "$HERE/versions.env" ]; then
   # shellcheck disable=SC1091
   . "$HERE/versions.env"
@@ -21,6 +23,8 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "Kör install.sh som root." >&2
   exit 1
 fi
+SITE_LABEL=$(melacs_site_label)
+melacs_refuse_site_clash
 if [ ! -x /usr/bin/node ]; then
   echo "Node saknas på /usr/bin/node. Installera Node och kör install.sh igen." >&2
   exit 1
@@ -107,6 +111,13 @@ if [ ! -f /etc/melacs/datalogger-cards ]; then
   mkdir -p /var/lib/melacs/cards/kort-1
 fi
 
+mkdir -p /etc/melacs /etc/systemd/system/melacs-dashboard.service.d
+printf '%s\n' "$SITE_LABEL" > /etc/melacs/hostname
+cat > /etc/systemd/system/melacs-dashboard.service.d/site.conf << EOF
+[Service]
+Environment=MELACS_HOSTNAME=${SITE_LABEL}.local
+EOF
+
 mkdir -p /etc/systemd/system.conf.d
 cat > /etc/systemd/system.conf.d/melacs-watchdog.conf << 'EOF'
 [Manager]
@@ -143,8 +154,10 @@ for line in path.read_text().splitlines():
 path.write_text("\n".join(out) + "\n")
 PY
 
-python3 - << 'PY'
+python3 - "$SITE_LABEL" << 'PY'
+import sys
 from pathlib import Path
+host = sys.argv[1]
 path = Path("/etc/avahi/avahi-daemon.conf")
 text = path.read_text() if path.exists() else "[server]\n"
 lines = text.splitlines()
@@ -154,12 +167,12 @@ seen = False
 for line in lines:
     if line.startswith("["):
         if in_server and not seen:
-            out.append("host-name=melacs")
+            out.append(f"host-name={host}")
             seen = True
         in_server = line.strip() == "[server]"
     if in_server and (line.startswith("host-name=") or line.startswith("#host-name=")):
         if not seen:
-            out.append("host-name=melacs")
+            out.append(f"host-name={host}")
             seen = True
         continue
     out.append(line)
@@ -171,7 +184,7 @@ if not seen:
     for line in out:
         rewritten.append(line)
         if not inserted and line.strip() == "[server]":
-            rewritten.append("host-name=melacs")
+            rewritten.append(f"host-name={host}")
             inserted = True
     out = rewritten
 path.parent.mkdir(parents=True, exist_ok=True)
@@ -375,7 +388,7 @@ ip -4 -o addr show dev eth0 | awk '{ split($4, a, "/"); if (a[1] != "192.168.1.1
 if ! ip -4 -o addr show dev eth0 | awk '{ split($4, a, "/"); if (a[1] != "192.168.1.10") found=1 } END { exit !found }'; then
   echo "eth0 har ingen adress på platsens nät, bara kortlänken 192.168.1.10." >&2
 fi
-echo "Namn          http://melacs.local/"
+echo "Namn          http://${SITE_LABEL}.local/"
 if [ -f "$OPT/data/plant-id" ]; then
   echo "Anläggnings-id $(tr -d ' \r\n' < "$OPT/data/plant-id")"
 fi
