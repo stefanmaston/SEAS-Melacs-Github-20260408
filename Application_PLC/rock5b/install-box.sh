@@ -169,6 +169,23 @@ PY
 fi
 systemctl enable --now cockpit.socket
 systemctl try-restart cockpit.socket >/dev/null 2>&1 || true
+# DietPi maskerar systemd-logind. Cockpit vägrar då inloggningen även med rätt lösenord.
+if [ -f /boot/dietpi.txt ] && grep -q '^[[:space:]]*AUTO_UNMASK_LOGIND=' /boot/dietpi.txt; then
+  sed -i 's/^[[:space:]]*AUTO_UNMASK_LOGIND=.*/AUTO_UNMASK_LOGIND=1/' /boot/dietpi.txt
+fi
+systemctl unmask systemd-logind >/dev/null 2>&1 || true
+systemctl start systemd-logind
+# Debian spärrar root. Cockpit på lådan loggar in som root.
+if [ -f /etc/cockpit/disallowed-users ]; then
+  grep -vx 'root' /etc/cockpit/disallowed-users > /etc/cockpit/disallowed-users.new
+  cat /etc/cockpit/disallowed-users.new > /etc/cockpit/disallowed-users
+  rm -f /etc/cockpit/disallowed-users.new
+fi
+mkdir -p /etc/melacs
+if [ ! -f /etc/melacs/cockpit-root ]; then
+  printf '%s\n' 'root:seas' | chpasswd
+  touch /etc/melacs/cockpit-root
+fi
 
 installed_rustdesk=$(dpkg-query -W -f '${Version}' rustdesk 2>/dev/null || true)
 case $installed_rustdesk in
