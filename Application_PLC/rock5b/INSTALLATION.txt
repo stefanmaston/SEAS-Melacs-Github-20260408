@@ -86,7 +86,18 @@ Reservera den adressen i routern om den ska ligga stilla. Ingen port
 behöver öppnas i routern. Sidan fungerar när internet är nere. RustDesk
 är bara fjärrhjälp och ringer själv ut.
 
-6. OpenPLC Editor
+6. Cockpit
+
+Cockpit öppnas från menyn i Melacs, på samma adress som sidan. Logga in
+som root med lösenordet seas. Det är lådans inloggning efter att paketet
+har körts. Före paketet är DietPi:s lösenord fortfarande dietpi.
+
+Paketet startar inloggningstjänsten som Cockpit behöver, släpper in root
+och tillåter anslutning från lådans namn och från adressen på platsens
+nät. Utan det syns antingen fel lösenord eller connection failed trots
+att lösenordet är rätt.
+
+7. OpenPLC Editor
 
 Editorn är ett program på en dator, inte en sida i lådan. Öppna mappen
 sd_pack i OpenPLC Editor 4. Välj OpenPLC Runtime v4 mot melacs.local
@@ -113,3 +124,7 @@ Sidan går inte att öppna med melacs.local.
 Melacs7 syns inte.
     Kortet och Rocken ska sitta i samma switch, samma VLAN, utan
     klientisolering. Kortet är 192.168.1.160.
+
+Cockpit säger fel lösenord eller connection failed.
+    Använd root och seas. Öppna Cockpit från Melacs-sidan, inte som en
+    egen adress. Kör sh install-site.sh igen om lådan har bytt IP.

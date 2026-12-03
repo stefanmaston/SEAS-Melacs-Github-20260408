@@ -117,6 +117,53 @@ cat > /etc/systemd/system/melacs-dashboard.service.d/site.conf << EOF
 [Service]
 Environment=MELACS_HOSTNAME=${SITE_LABEL}.local
 EOF
+# Cockpit avvisar webbläsarens anslutning om adressen inte står här.
+# Utan det syns "connection failed" efter en lyckad inloggning.
+if [ -f /etc/cockpit/cockpit.conf ]; then
+  origins="http://${SITE_LABEL}.local"
+  for ip in $(ip -4 -o addr show dev eth0 2>/dev/null | awk '{ split($4, a, "/"); if (a[1] != "" && a[1] != "192.168.1.10") print a[1] }'); do
+    origins="$origins http://${ip}"
+  done
+  python3 - "$origins" << 'PY'
+import sys
+from pathlib import Path
+origins = sys.argv[1]
+path = Path("/etc/cockpit/cockpit.conf")
+lines = path.read_text().splitlines() if path.exists() else ["[WebService]"]
+out = []
+seen = False
+in_web = False
+for line in lines:
+    if line.startswith("[") and in_web and not seen:
+        out.append(f"Origins = {origins}")
+        seen = True
+    if line.startswith("["):
+        in_web = line.strip() == "[WebService]"
+    if in_web and line.startswith("Origins"):
+        if not seen:
+            out.append(f"Origins = {origins}")
+            seen = True
+        continue
+    out.append(line)
+if in_web and not seen:
+    out.append(f"Origins = {origins}")
+    seen = True
+if not seen:
+    if not any(line.strip() == "[WebService]" for line in out):
+        if out and out[-1] != "":
+            out.append("")
+        out.append("[WebService]")
+    rewritten = []
+    for line in out:
+        rewritten.append(line)
+        if line.strip() == "[WebService]":
+            rewritten.append(f"Origins = {origins}")
+    out = rewritten
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text("\n".join(out) + "\n")
+PY
+  systemctl try-restart cockpit.socket >/dev/null 2>&1 || true
+fi
 
 mkdir -p /etc/systemd/system.conf.d
 cat > /etc/systemd/system.conf.d/melacs-watchdog.conf << 'EOF'
