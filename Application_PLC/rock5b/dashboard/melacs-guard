@@ -1,6 +1,7 @@
 #!/bin/sh
-# Startar om en lokal tjänst som har dött. En fältenhet som inte svarar
-# är inte ett fel på lådan och får inte starta om något annat.
+# Startar om en Melacs-tjänst som har dött. Docker, Avahi, Samba, RustDesk
+# och Cockpit har egna övervakare. Att starta om dem härifrån krockar med
+# DietPi och får kärnan att hålla trasiga kopior av deras program i minnet.
 set -u
 
 log=/var/lib/melacs/guard.log
@@ -22,7 +23,7 @@ restart_if_down() {
     active|activating|reloading) return 0 ;;
   esac
   note "startar om $unit ($state)"
-  systemctl restart "$unit" || note "kunde inte starta $unit"
+  timeout 15 systemctl restart "$unit" || note "kunde inte starta $unit"
 }
 
 port_open() {
@@ -33,13 +34,6 @@ for unit in \
   melacs-net.service \
   melacs-modbus-proxy.service \
   melacs-dashboard.service \
-  docker.service \
-  avahi-daemon.service \
-  smbd.service \
-  nmbd.service \
-  rustdesksignal.service \
-  rustdeskrelay.service \
-  rustdesk.service \
   melacs-discover.timer
 do
   restart_if_down "$unit"
@@ -48,29 +42,15 @@ done
 if systemctl is-active --quiet melacs-dashboard.service; then
   if ! port_open 80; then
     note "port 80 svarar inte, startar om melacs-dashboard"
-    systemctl restart melacs-dashboard.service || note "kunde inte starta melacs-dashboard"
+    timeout 15 systemctl restart melacs-dashboard.service || note "kunde inte starta melacs-dashboard"
   fi
 fi
 
 if systemctl is-active --quiet melacs-modbus-proxy.service; then
   if ! port_open 1502; then
     note "port 1502 svarar inte, startar om melacs-modbus-proxy"
-    systemctl restart melacs-modbus-proxy.service || note "kunde inte starta melacs-modbus-proxy"
+    timeout 15 systemctl restart melacs-modbus-proxy.service || note "kunde inte starta melacs-modbus-proxy"
   fi
-fi
-
-if command -v docker >/dev/null 2>&1 && systemctl is-active --quiet docker.service; then
-  docker ps -aq --filter status=exited --filter status=dead 2>/dev/null | while read -r id; do
-    [ -n "$id" ] || continue
-    name=$(docker inspect -f '{{.Name}}' "$id" 2>/dev/null | sed 's#^/##')
-    policy=$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$id" 2>/dev/null || true)
-    case $policy in
-      unless-stopped|always)
-        note "startar container $name"
-        docker start "$id" >/dev/null 2>&1 || note "kunde inte starta $name"
-        ;;
-    esac
-  done
 fi
 
 if [ -f "$log" ]; then

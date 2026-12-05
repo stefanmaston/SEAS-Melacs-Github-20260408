@@ -113,6 +113,8 @@ Hemma-lådan på `6.18.60` har hängt med processer som inte går att döda. Sta
 
 Nätsökningen görs därför av `melacs-discover-scan`. Skalet kör `ip`, högst åtta `ping` åt gången och `smbclient`. `discover.mjs` läser resultatet och talar själv Modbus och HTTP. OpenPLC Runtime lämnas i sin Docker-container. Den processen satt inte i låset.
 
+`melacs-guard` startar bara om Melacs egna tjänster. Docker, Avahi, Samba, RustDesk och Cockpit sköter sig själva. Att starta om dem, att byta ut systemd med `daemon-reexec`, eller att radera Debians pythonfiler, lämnar trasiga kopior av de programmen i minnet fastän filen på kortet är hel. Modbus kastar ett för stort svar i stället för att låta bufferten växa tills kärnan börjar frigöra minne.
+
 Samba följer Kingston på kontoret, men bara för hemmanätet `192.168.50.0/24`. Delningarna heter SLM och BACKUP, gäst får läsa, och servern lyssnar på `127.0.0.1` och `192.168.50.60` port 445. I Finder: Gå → Anslut till server, `smb://guest@192.168.50.60`. Datorn kan också heta DietPi i nätverkslistan. Macen öppnar alla sådana diskar vid inloggning, om lådan svarar, via `~/Library/Application Support/DietPi/open-shares.sh`.
 
 ## OpenPLC på hemma efter uppdateringen 12 november 2026

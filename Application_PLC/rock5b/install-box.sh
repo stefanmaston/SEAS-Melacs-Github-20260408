@@ -174,11 +174,10 @@ if [ -f /boot/dietpi.txt ] && grep -q '^[[:space:]]*AUTO_UNMASK_LOGIND=' /boot/d
   sed -i 's/^[[:space:]]*AUTO_UNMASK_LOGIND=.*/AUTO_UNMASK_LOGIND=1/' /boot/dietpi.txt
 fi
 systemctl unmask systemd-logind >/dev/null 2>&1 || true
-# start räcker inte om tjänsten redan är markerad aktiv men inte svarar på bussen.
-systemctl restart systemd-logind
-if ! python3 -c 'import re, concurrent.futures.thread' >/dev/null 2>&1; then
-  find /usr/lib/python3.13 -name '*.pyc' -delete
-  python3 -c 'import re, concurrent.futures.thread' >/dev/null 2>&1 || true
+# Starta om logind bara när bussen inte svarar. En omstart av en frisk tjänst
+# stänger Cockpits sessioner. Rör inte Debians pythonfiler. De tillhör Cockpit.
+if ! busctl status org.freedesktop.login1 >/dev/null 2>&1; then
+  systemctl restart systemd-logind
 fi
 # Debian spärrar root. Cockpit på lådan loggar in som root.
 if [ -f /etc/cockpit/disallowed-users ]; then

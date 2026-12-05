@@ -17,8 +17,20 @@ export function createModbus(host, port) {
 
   function onData(chunk) {
     buffer = Buffer.concat([buffer, chunk]);
+    if (buffer.length > 6 + 260) {
+      buffer = Buffer.alloc(0);
+      fail(new Error("Melacs skickade för mycket"));
+      if (socket && !socket.destroyed) socket.destroy();
+      return;
+    }
     while (buffer.length >= 7 && waiter) {
       const length = buffer.readUInt16BE(4);
+      if (length < 2 || length > 260) {
+        buffer = Buffer.alloc(0);
+        fail(new Error("Melacs skickade ett ogiltigt svar"));
+        if (socket && !socket.destroyed) socket.destroy();
+        return;
+      }
       if (buffer.length < 6 + length) return;
       const frame = buffer.subarray(0, 6 + length);
       buffer = buffer.subarray(6 + length);

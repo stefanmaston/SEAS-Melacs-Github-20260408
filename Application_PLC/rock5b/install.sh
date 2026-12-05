@@ -178,7 +178,7 @@ systemctl enable --now melacs-net.service melacs-modbus-proxy.service melacs-das
 systemctl enable --now melacs-datalogger-backup.timer
 systemctl enable --now melacs-guard.timer
 systemctl enable --now melacs-discover.timer
-systemctl daemon-reexec || true
+# daemon-reexec byter ut pid 1. Under installationen har det låst systemd.
 
 python3 - << 'PY'
 from pathlib import Path
