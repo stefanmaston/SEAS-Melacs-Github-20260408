@@ -72,6 +72,10 @@ main() {
     current=$(awk 'NR==1 { gsub(/[[:space:]]/, ""); print; exit }' "$STAMP")
   fi
   if [ "$current" = "$tag" ]; then
+    pin="$SRC/Application_PLC/rock5b/pin-kernel.sh"
+    if [ -f "$pin" ]; then
+      sh "$pin"
+    fi
     echo "Melacs $tag är redan installerad."
     echo "http://melacs.local/"
     exit 0

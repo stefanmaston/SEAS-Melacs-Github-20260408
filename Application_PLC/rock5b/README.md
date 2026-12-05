@@ -105,11 +105,11 @@ Avläst 12 november 2026 på hemma-lådan `192.168.50.60`. En Toshiba DT01ACA300
 | SLM | `2b14926e-0f8e-37ce-9b2d-2f103cef17e5` | `/mnt/SLM` |
 | BACKUP | `77588e6b-6cc8-3e4c-8be7-9a1a5ff0bbdc` | `/mnt/BACKUP` |
 
-Båda är journalförd HFS+ och monteras skrivskyddat. Kärnan `6.18.54` har ingen `hfsplus`-modul. `6.18.60` har den, och hemma-lådan kör den kärnan. EFI-partitionen på 300 MB delas inte ut.
+Båda är journalförd HFS+ och monteras skrivskyddat. Kärnan `6.18.54` har ingen `hfsplus`-modul. `6.18.60` har den. Hemma-lådan kör nu vendor-kärnan `6.1.172`. EFI-partitionen på 300 MB delas inte ut.
 
 ## Kärnan låser sig när Node startar program
 
-Hemma-lådan på `6.18.60` har hängt med processer som inte går att döda. Stacken satt i `__vma_start_write` medan Node kopierade sitt minne för att starta ett annat program (`dup_mmap`), och medan `loginctl` avslutades samtidigt som kärnan frigjorde minne. Minnet var inte slut. DietPi kan inte låsa upp det. Vägen runt i vår kod är att Node inte startar andra program.
+Hemma-lådan hängde på Armbians `current`-kärna `6.18.60-current-rockchip64`. Radxas officiella Rock 5B-avbild använder kärnan 6.1, och Armbian märker den vendor-linjen som stabil. `pin-kernel.sh` installerar `linux-image-vendor-rk35xx` och spärrar `current` och `edge`, så en senare uppdatering inte kan lägga in 6.18 eller en testkärna.
 
 Nätsökningen görs därför av `melacs-discover-scan`. Skalet kör `ip`, högst åtta `ping` åt gången och `smbclient`. `discover.mjs` läser resultatet och talar själv Modbus och HTTP. OpenPLC Runtime lämnas i sin Docker-container. Den processen satt inte i låset.
 

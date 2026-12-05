@@ -104,12 +104,24 @@ sd_pack i OpenPLC Editor 4. Välj OpenPLC Runtime v4 mot melacs.local
 port 8443. Användes ett platsnamn, peka på det namnet i stället, till
 exempel melacs-lillang.local.
 
+8. Kärna
+
+Rock 5B ska köra kärnan 6.1, paketet linux-image-vendor-rk35xx. Det är
+den linje Radxa använder i sin officiella avbild och som Armbian märker
+som stabil. Grenarna current och edge, bland annat 6.18, installeras inte.
+
+Varje installation och varje uppdatering kör pin-kernel.sh. Spärren ligger
+kvar efteråt, så en senare apt- eller DietPi-uppdatering kan inte byta in
+en testkärna. Första gången spärren läggs in ska lådan startas om en gång.
+Därefter ligger den kvar på 6.1.
+
 Uppdatera
 ---------
 
-Kopiera det nya paketet till lådan och kör samma kommando igen. Logg,
-lösenord och licens på lådan ligger kvar. DietPi själv uppdateras med
-dietpi-update.
+Kopiera det nya paketet till lådan och kör samma kommando igen. Samma
+kommando låser kärnan till 6.1 om den inte redan är det. Logg, lösenord
+och licens på lådan ligger kvar. DietPi själv uppdateras med dietpi-update.
+Den uppdateringen kan inte lägga in current- eller edge-kärnan.
 
 Om installationen stannar
 -------------------------

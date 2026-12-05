@@ -36,6 +36,7 @@ cp "$HERE/install-site.sh" \
   "$HERE/install.sh" \
   "$HERE/site-net.sh" \
   "$HERE/versions.env" \
+  "$HERE/pin-kernel.sh" \
   "$HERE/INSTALLATION.txt" \
   "$STAGE/"
 tar -C "$HERE/dashboard" \

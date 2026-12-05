@@ -27,7 +27,7 @@ fi
 . "$HERE/versions.env"
 
 missing=""
-for name in NODE_MAJOR NODE_VERSION NODE_INSTALLER_REF OPENPLC_RUNTIME_VERSION OPENPLC_INSTALLER_REF OPENPLC_BOOTLOADER_VERSION FUXA_IMAGE RUSTDESK_VERSION; do
+for name in NODE_MAJOR NODE_VERSION NODE_INSTALLER_REF OPENPLC_RUNTIME_VERSION OPENPLC_INSTALLER_REF OPENPLC_BOOTLOADER_VERSION FUXA_IMAGE RUSTDESK_VERSION KERNEL_IMAGE; do
   eval "value=\${$name:-}"
   if [ -z "$value" ]; then
     missing="$missing $name"
@@ -83,6 +83,9 @@ if [ -n "$base" ]; then
   # shellcheck disable=SC2086
   apt_install $base
 fi
+
+echo "Låser kärnan till Radxas stabila 6.1-linje."
+sh "$HERE/pin-kernel.sh"
 
 node_is_old() {
   first=$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n 1)
