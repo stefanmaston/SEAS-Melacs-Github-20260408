@@ -4,5 +4,5 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/node /opt/melacs-dashboard/server/discover.mjs
+ExecStart=/usr/local/sbin/melacs-discover-scan
 Nice=10

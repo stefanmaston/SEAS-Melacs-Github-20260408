@@ -98,6 +98,7 @@ install -m 644 "$HERE/dashboard/melacs-modbus-proxy.service" /etc/systemd/system
 install -m 644 "$HERE/dashboard/melacs-dashboard.service" /etc/systemd/system/melacs-dashboard.service
 install -m 644 "$HERE/dashboard/melacs-guard.service" /etc/systemd/system/melacs-guard.service
 install -m 644 "$HERE/dashboard/melacs-guard.timer" /etc/systemd/system/melacs-guard.timer
+install -m 755 "$HERE/dashboard/melacs-discover-scan" /usr/local/sbin/melacs-discover-scan
 install -m 644 "$HERE/dashboard/melacs-discover.service" /etc/systemd/system/melacs-discover.service
 install -m 644 "$HERE/dashboard/melacs-discover.timer" /etc/systemd/system/melacs-discover.timer
 if [ ! -f /etc/melacs/discover.allow ]; then

@@ -1,6 +1,7 @@
 // Hittar SEAS-utrustning på de lokala näten och skriver in den i schemat.
 // En skrivare, en teve eller en främmande dator tas inte med.
-import { execFile } from "node:child_process";
+// Startar inga program. Kärnan 6.18.60 låser sig när Node gör det.
+// melacs-discover-scan kör ip, ping och smbclient och lägger svaren i MELACS_DISCOVER_RUN.
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -17,14 +18,7 @@ const ESPRESSIF_OUIS = new Set([
 const NAS_SHARES = new Set(["kingston", "slm", "backup", "home"]);
 const ALLOW = process.env.MELACS_DISCOVER_ALLOW || "/etc/melacs/discover.allow";
 const LOG = "/var/lib/melacs/discover.log";
-
-function run(cmd, args, timeout) {
-  return new Promise((resolve) => {
-    execFile(cmd, args, { timeout }, (err, stdout) => {
-      resolve(err ? "" : String(stdout || ""));
-    });
-  });
-}
+const RUN = process.env.MELACS_DISCOVER_RUN || "/run/melacs";
 
 function ipToInt(text) {
   return text.split(".").reduce((acc, part) => ((acc << 8) + Number(part)) >>> 0, 0);
@@ -41,18 +35,6 @@ function hostsIn(address, prefix) {
   const hosts = [];
   for (let i = 1; i < size - 1; i += 1) hosts.push(intToIp((base + i) >>> 0));
   return hosts;
-}
-
-async function pool(items, limit, task) {
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      await task(items[index]);
-    }
-  });
-  await Promise.all(workers);
 }
 
 function connectOk(host, port, timeout) {
@@ -113,9 +95,21 @@ function seasPage(host) {
   });
 }
 
-async function nasShares(host) {
-  const text = await run("smbclient", ["-g", "-N", "-L", host], 4000);
-  if (!text) return [];
+function readJson(name, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(`${RUN}/${name}`, "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+function nasShares(host) {
+  let text = "";
+  try {
+    text = fs.readFileSync(`${RUN}/shares/${host}`, "utf8");
+  } catch {
+    return [];
+  }
   return text.split("\n")
     .filter((line) => line.startsWith("Disk|") || line.startsWith("IPC|"))
     .map((line) => line.split("|")[1] || "")
@@ -144,9 +138,7 @@ function note(line) {
   if (lines.length > 200) fs.writeFileSync(LOG, `${lines.slice(-200).join("\n")}\n`);
 }
 
-async function localFacts() {
-  const addrText = await run("ip", ["-j", "addr"], 3000);
-  const addrs = JSON.parse(addrText || "[]");
+function localFacts(addrs) {
   const selfAddrs = new Set();
   const selfMacs = new Set();
   const macByAddr = new Map();
@@ -165,9 +157,7 @@ async function localFacts() {
   return { selfAddrs, selfMacs, macByAddr, targets: [...new Set(targets)] };
 }
 
-async function neighbors() {
-  const text = await run("ip", ["-j", "neigh"], 3000);
-  const rows = JSON.parse(text || "[]");
+function neighbors(rows) {
   const seen = new Map();
   for (const row of rows) {
     const host = row.dst;
@@ -180,16 +170,38 @@ async function neighbors() {
   return seen;
 }
 
-async function main() {
-  const { selfAddrs, selfMacs, macByAddr, targets } = await localFacts();
-  const selfHost = [...selfAddrs].find((addr) => !addr.startsWith("192.168.1.")) || [...selfAddrs][0] || "";
-  const selfMac = macByAddr.get(selfHost) || "";
-  await pool(targets, 60, (host) => run("ping", ["-c", "1", "-W", "1", host], 2000));
-  const neigh = await neighbors();
+function listed(found, host, mac, allowed) {
+  if (allowed?.role === "pc") {
+    found.push({
+      kind: "PC",
+      name: allowed.name || "PC",
+      detail: "SEAS-dator",
+      host,
+      port: 22,
+      mac,
+    });
+  } else if (allowed?.role === "nas") {
+    found.push({
+      kind: "NAS",
+      name: allowed.name || "NAS",
+      detail: "listad",
+      host,
+      port: 445,
+      mac,
+    });
+  }
+}
+
+async function collect() {
+  const facts = localFacts(readJson("addr.json", []));
+  const selfHost = [...facts.selfAddrs].find((addr) => !addr.startsWith("192.168.1.")) || [...facts.selfAddrs][0] || "";
+  const selfMac = facts.macByAddr.get(selfHost) || "";
+  const neigh = neighbors(readJson("neigh.json", []));
   const allow = allowList();
   const found = [];
+  const smb = [];
   for (const [host, mac] of neigh) {
-    if (selfAddrs.has(host) || selfMacs.has(mac)) continue;
+    if (facts.selfAddrs.has(host) || facts.selfMacs.has(mac)) continue;
     const oui = mac.slice(0, 8);
     const allowed = allow.find((item) => item.key === mac || item.key === host);
     if (oui === MELACS7_OUI) {
@@ -230,41 +242,60 @@ async function main() {
       continue;
     }
     if (await connectOk(host, 445, 800)) {
-      const shares = await nasShares(host);
-      if (shares.length) {
-        found.push({
-          kind: "NAS",
-          name: "NAS",
-          detail: shares[0],
-          host,
-          port: 445,
-          mac,
-        });
-        continue;
-      }
+      smb.push({ host, mac });
+      continue;
     }
-    if (allowed?.role === "pc") {
-      found.push({
-        kind: "PC",
-        name: allowed.name || "PC",
-        detail: "SEAS-dator",
-        host,
-        port: 22,
-        mac,
-      });
-    } else if (allowed?.role === "nas") {
+    listed(found, host, mac, allowed);
+  }
+  return { selfHost, selfMac, found, smb, neighSize: neigh.size };
+}
+
+function withShares(partial) {
+  const allow = allowList();
+  const found = partial.found.slice();
+  for (const item of partial.smb || []) {
+    const shares = nasShares(item.host);
+    if (shares.length) {
       found.push({
         kind: "NAS",
-        name: allowed.name || "NAS",
-        detail: "listad",
-        host,
+        name: "NAS",
+        detail: shares[0],
+        host: item.host,
         port: 445,
-        mac,
+        mac: item.mac,
       });
+      continue;
     }
+    const allowed = allow.find((entry) => entry.key === item.mac || entry.key === item.host);
+    listed(found, item.host, item.mac, allowed);
   }
-  const changed = applyDiscovery({ selfHost, selfMac, found });
-  note(`${changed ? "uppdaterade" : "oförändrat"} ${found.length} verifierade, ${neigh.size} sedda`);
+  return found;
+}
+
+async function main() {
+  const phase = process.argv[2] || "apply";
+  if (phase === "list-hosts") {
+    const { targets } = localFacts(readJson("addr.json", []));
+    process.stdout.write(targets.length ? `${targets.join("\n")}\n` : "");
+    return;
+  }
+  if (phase === "list-smb") {
+    const partial = await collect();
+    fs.mkdirSync(RUN, { recursive: true });
+    fs.writeFileSync(`${RUN}/partial.json`, `${JSON.stringify(partial)}\n`);
+    const hosts = partial.smb.map((item) => item.host);
+    process.stdout.write(hosts.length ? `${hosts.join("\n")}\n` : "");
+    return;
+  }
+  const partial = readJson("partial.json", null);
+  if (!partial) {
+    note("fel nätsökningen saknar resultat från melacs-discover-scan");
+    process.exitCode = 1;
+    return;
+  }
+  const found = withShares(partial);
+  const changed = applyDiscovery({ selfHost: partial.selfHost, selfMac: partial.selfMac, found });
+  note(`${changed ? "uppdaterade" : "oförändrat"} ${found.length} verifierade, ${partial.neighSize} sedda`);
   for (const item of found) note(`${item.kind} ${item.host} ${item.mac}`);
 }
 
