@@ -170,6 +170,72 @@ path.parent.mkdir(parents=True, exist_ok=True)
 path.write_text("\n".join(out) + "\n")
 PY
 fi
+python3 << 'PY'
+from pathlib import Path
+path = Path("/etc/cockpit/cockpit.conf")
+text = path.read_text() if path.exists() else ""
+lines = text.splitlines()
+out = []
+in_session = False
+saw_session = False
+wrote = False
+for line in lines:
+    stripped = line.strip()
+    if stripped.startswith("[") and stripped.endswith("]"):
+        if in_session and not wrote:
+            out.append("IdleTimeout = 5")
+            wrote = True
+        in_session = stripped == "[Session]"
+        saw_session = saw_session or in_session
+        out.append(line)
+        continue
+    if in_session and stripped.startswith("IdleTimeout"):
+        out.append("IdleTimeout = 5")
+        wrote = True
+        continue
+    out.append(line)
+if in_session and not wrote:
+    out.append("IdleTimeout = 5")
+    wrote = True
+if not saw_session:
+    if out and out[-1] != "":
+        out.append("")
+    out.append("[Session]")
+    out.append("IdleTimeout = 5")
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text("\n".join(out) + "\n")
+PY
+# Cockpits eget certifikat gäller bara localhost. Fönstret öppnas mot
+# platsens namn, så certifikatet måste nämna det namnet.
+host=$(tr -cd 'A-Za-z0-9-' < /etc/melacs/hostname 2>/dev/null || true)
+[ -n "$host" ] || host=melacs
+lan_ip=$(ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -n 1)
+cert=/etc/cockpit/ws-certs.d/1-melacs.cert
+have=""
+if [ -f "$cert" ]; then
+  have=$(openssl x509 -in "$cert" -noout -ext subjectAltName 2>/dev/null || true)
+fi
+case "$have" in
+  *"DNS:${host}.local"*) name_ok=1 ;;
+  *) name_ok=0 ;;
+esac
+case "$have" in
+  *"IP Address:${lan_ip},"*|*"IP Address:${lan_ip}"*) ip_ok=1 ;;
+  *) ip_ok=0 ;;
+esac
+if [ "$name_ok" != 1 ] || { [ -n "$lan_ip" ] && [ "$ip_ok" != 1 ]; }; then
+  mkdir -p /etc/cockpit/ws-certs.d
+  work=$(mktemp -d)
+  san="DNS:${host}.local,DNS:${host},DNS:localhost,IP:127.0.0.1"
+  [ -n "$lan_ip" ] && san="${san},IP:${lan_ip}"
+  openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 \
+    -keyout "$work/key.pem" -out "$work/cert.pem" \
+    -subj "/CN=${host}.local" \
+    -addext "subjectAltName=${san}"
+  cat "$work/key.pem" "$work/cert.pem" > "$cert"
+  chmod 600 "$cert"
+  rm -rf "$work"
+fi
 systemctl enable --now cockpit.socket
 systemctl try-restart cockpit.socket >/dev/null 2>&1 || true
 # DietPi maskerar systemd-logind. Cockpit vägrar då inloggningen även med rätt lösenord.

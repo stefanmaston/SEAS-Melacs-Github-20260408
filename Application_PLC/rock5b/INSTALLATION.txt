@@ -88,14 +88,12 @@ behöver öppnas i routern. Sidan fungerar när internet är nere. RustDesk
 
 6. Cockpit
 
-Cockpit öppnas från menyn i Melacs, på samma adress som sidan. Logga in
-som root med lösenordet seas. Det är lådans inloggning efter att paketet
-har körts. Före paketet är DietPi:s lösenord fortfarande dietpi.
+Cockpit visas i fliken Cockpit, på samma sida som resten av Melacs.
+Sidan tar inte emot Cockpits inloggning och skriver inte om den. Logga in
+där som root med lösenordet seas. Efter fem minuter utan aktivitet
+loggar Cockpit ut. Före paketet är DietPi:s lösenord fortfarande dietpi.
 
-Paketet startar inloggningstjänsten som Cockpit behöver, släpper in root
-och tillåter anslutning från lådans namn och från adressen på platsens
-nät. Utan det syns antingen fel lösenord eller connection failed trots
-att lösenordet är rätt.
+Paketet startar inloggningstjänsten som Cockpit behöver och släpper in root.
 
 7. OpenPLC Editor
 
@@ -137,6 +135,6 @@ Melacs7 syns inte.
     Kortet och Rocken ska sitta i samma switch, samma VLAN, utan
     klientisolering. Kortet är 192.168.1.160.
 
-Cockpit säger fel lösenord eller connection failed.
-    Använd root och seas. Öppna Cockpit från Melacs-sidan, inte som en
-    egen adress. Kör sh install-site.sh igen om lådan har bytt IP.
+Cockpit säger fel lösenord.
+    Använd root och seas i fliken Cockpit. Sidans inloggning är
+    en annan.

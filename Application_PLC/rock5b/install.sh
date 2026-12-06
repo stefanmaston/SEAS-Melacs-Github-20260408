@@ -35,7 +35,7 @@ if [ ! -f "$HERE/dashboard/dist/index.html" ]; then
     echo "dashboard/dist saknas och npm finns inte. Bygg på en dator med npm run build." >&2
     exit 1
   fi
-  (cd "$HERE/dashboard" && npm ci && npm run build)
+  (cd "$HERE/dashboard" && npm ci && CI=1 node --input-type=module -e 'import { build } from "vite"; await build(); process.exit(0);')
 fi
 
 free_http_port() {

@@ -539,11 +539,11 @@ export async function routeProtected(req, res) {
   return false;
 }
 
+export function allowFuxaUpgrade(req) {
+  return Boolean(readSession(req));
+}
+
 export function allowCockpitUpgrade(req) {
   const session = readSession(req);
   return Boolean(session && canAdmin(session));
-}
-
-export function allowFuxaUpgrade(req) {
-  return Boolean(readSession(req));
 }

@@ -253,7 +253,8 @@ function readView(session) {
 function keepCockpit(frame) {
   try {
     const path = frame.contentWindow.location.pathname || "/";
-    if (path !== "/console" && !path.startsWith("/console/")) frame.contentWindow.location.replace("/console/");
+    if (path === "/console" || path.startsWith("/console/") || path.startsWith("/cockpit/")) return;
+    frame.contentWindow.location.replace("/console/");
   } catch {
     /* En sida på en annan adress går inte att styra. */
   }
@@ -370,11 +371,11 @@ function PlantShell({ session, onSession, onLogout, theme, onTheme }) {
         ) : null}
         {view === "io" ? <IoBoards plant={plant || emptyPlant} /> : null}
         {view === "fuxa" ? <FuxaFrame /> : null}
+        {view === "cockpit" ? <CockpitFrame /> : null}
         {view === "controls" ? (
           <ControlsView plant={plant || emptyPlant} busy={busy} onCommand={command} canControl={canControl} />
         ) : null}
         {view === "logger" ? <LoggerPanel rows={plant ? log : []} /> : null}
-        {view === "cockpit" ? <CockpitFrame /> : null}
         {view === "access" ? <Access session={session} onSession={onSession} /> : null}
       </main>
     </>
