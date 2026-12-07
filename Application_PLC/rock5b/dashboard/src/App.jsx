@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Access } from "./Access.jsx";
 import { Controls } from "./Controls.jsx";
-import { alarmText, downloadMelacsCsv, errorText, formatRtc } from "./format.js";
+import { alarmText, downloadDataloggerFile, errorText, formatRtc } from "./format.js";
 import { LoggerPanel } from "./LoggerPanel.jsx";
 import { Login } from "./Login.jsx";
 import { NetworkMap } from "./NetworkMap.jsx";
@@ -293,6 +293,7 @@ function FuxaFrame() {
 
 function PlantShell({ session, onSession, onLogout, theme, onTheme }) {
   const { plant, log, error, notice, busy, command } = usePlant(onLogout);
+  const [downloadError, setDownloadError] = useState("");
   const views = allowedViews(session);
   const [view, setView] = useState(() => readView(session));
   const canControl = session.role === "operator" || session.role === "admin" || session.role === "service";
@@ -350,17 +351,23 @@ function PlantShell({ session, onSession, onLogout, theme, onTheme }) {
           </nav>
           <div className="view-side">
             <p
-              className={error ? "banner bad" : notice ? "banner good" : "banner idle"}
-              role={error ? "alert" : "status"}
-              title={error || notice || undefined}
+              className={error || downloadError ? "banner bad" : notice ? "banner good" : "banner idle"}
+              role={error || downloadError ? "alert" : "status"}
+              title={error || downloadError || notice || undefined}
             >
-              {error ? alarmText(error) : notice}
+              {error || downloadError ? alarmText(error || downloadError) : notice}
             </p>
             <button
               type="button"
               className="primary"
-              onClick={() => downloadMelacsCsv(log)}
-              disabled={log.length === 0}
+              onClick={async () => {
+                setDownloadError("");
+                try {
+                  await downloadDataloggerFile();
+                } catch (err) {
+                  setDownloadError(err.message);
+                }
+              }}
             >
               Ladda ned datafil
             </button>

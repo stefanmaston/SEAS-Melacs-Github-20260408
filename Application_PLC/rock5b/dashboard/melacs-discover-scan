@@ -1,19 +1,28 @@
 #!/bin/sh
-# Kärnan 6.18.60 låser sig i __vma_start_write när Node kopierar sitt minne
-# för att starta ping, ip eller smbclient. Skalet är litet och gör de starten.
-# Node läser bara filerna och talar Modbus och HTTP själv.
+# Skalet startar ping, ip och smbclient. Node läser bara filerna och talar Modbus och HTTP själv,
+# så Node behöver aldrig kopiera sitt minne för att starta en annan process.
+# Misslyckas ett steg skrivs steget i journalen. Utan det syns bara status 1.
 set -eu
 NODE="${MELACS_DISCOVER_NODE:-/usr/bin/node}"
 SCRIPT="${MELACS_DISCOVER_SCRIPT:-/opt/melacs-dashboard/server/discover.mjs}"
 RUN="${MELACS_DISCOVER_RUN:-/run/melacs}"
+STEP=start
+trap 'code=$?; [ "$code" -eq 0 ] || echo "melacs-discover: steget $STEP misslyckades med status $code" >&2' EXIT
+STEP=mkdir
 mkdir -p "$RUN/shares"
+STEP=ip-addr
 ip -j addr > "$RUN/addr.json"
+STEP=list-hosts
 "$NODE" "$SCRIPT" list-hosts > "$RUN/hosts.txt"
+STEP=ping
 if [ -s "$RUN/hosts.txt" ]; then
   xargs -a "$RUN/hosts.txt" -P 8 -n 1 ping -c 1 -W 1 >/dev/null 2>&1 || true
 fi
+STEP=ip-neigh
 ip -j neigh > "$RUN/neigh.json"
+STEP=list-smb
 "$NODE" "$SCRIPT" list-smb > "$RUN/smb-hosts.txt"
+STEP=smbclient
 rm -rf "$RUN/shares"
 mkdir -p "$RUN/shares"
 if [ -s "$RUN/smb-hosts.txt" ]; then
@@ -22,4 +31,5 @@ if [ -s "$RUN/smb-hosts.txt" ]; then
     timeout 4 smbclient -g -N -L "$host" > "$RUN/shares/$host" 2>/dev/null || true
   done < "$RUN/smb-hosts.txt"
 fi
+STEP=apply
 "$NODE" "$SCRIPT" apply

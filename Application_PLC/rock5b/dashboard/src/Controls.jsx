@@ -155,9 +155,33 @@ function ClockForm({ rtc, busy, onSet }) {
     setLocalError("");
   };
 
+  const fromComputer = () => {
+    const now = new Date();
+    setLocalError("");
+    setPending(null);
+    onSet({
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate(),
+      hour: now.getHours(),
+      minute: now.getMinutes(),
+      second: now.getSeconds(),
+      weekday: now.getDay(),
+    }).then((ok) => {
+      if (!ok) setLocalError("Klockan skrevs inte.");
+    });
+  };
+
   return (
     <form className="stack" onSubmit={prepare}>
-      <p className="muted">Kortet visar {formatRtc(rtc)}. Fälten skrivs inte förrän du bekräftar.</p>
+      <p className="muted">Kortet visar {formatRtc(rtc)}.</p>
+      <div className="actions">
+        <button type="button" className="primary" disabled={busy} onClick={fromComputer}>
+          Ställ efter den här datorn
+        </button>
+      </div>
+      <p className="muted">Första starten av ett nytt kort, och när tiden ska rättas. Kortet behåller tiden efteråt. Loggen rörs inte.</p>
+      <p className="muted">Fälten nedan är för finjustering. De skrivs först när du bekräftar.</p>
       <div className="clock-fields">
         {clockParts.map(([key, label, hint]) => (
           <label key={key}>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LOG_KEYS, LOG_PREVIEW } from "../shared/columns.js";
-import { alarmText, downloadMelacsCsv } from "./format.js";
+import { alarmText, downloadDataloggerFile } from "./format.js";
 import { TrendChart } from "./TrendChart.jsx";
 
 const EXT_FULL_MV = 3300;
@@ -279,7 +279,14 @@ export function LoggerPanel({ rows }) {
     };
   }, [minutes]);
 
-  const download = () => downloadMelacsCsv(rows);
+  const download = async () => {
+    setSdNote("");
+    try {
+      await downloadDataloggerFile();
+    } catch (err) {
+      setSdNote(err.message);
+    }
+  };
 
   return (
     <div className="stack">
@@ -327,12 +334,12 @@ export function LoggerPanel({ rows }) {
             <button type="button" onClick={() => setFull((value) => !value)}>
               {full ? "Färre kolumner" : "Alla kolumner"}
             </button>
-            <button type="button" className="primary" onClick={download} disabled={rows.length === 0}>
+            <button type="button" className="primary" onClick={download}>
               Hämta CSV
             </button>
           </div>
         </div>
-        <p className="muted">{rows.length} rader. Samma kolumner som MELACS.CSV på SD-kortet. Tabellen visar de senaste 80.</p>
+        <p className="muted">Tabellen visar de senaste 80 raderna. Hämtningen är hela datafilen. Nya rader läggs sist och inga rader tas bort.</p>
         {shown.length === 0 ? (
           <p>Ingen loggrad ännu.</p>
         ) : (

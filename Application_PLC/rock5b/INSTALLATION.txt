@@ -113,6 +113,17 @@ kvar efteråt, så en senare apt- eller DietPi-uppdatering kan inte byta in
 en testkärna. Första gången spärren läggs in ska lådan startas om en gång.
 Därefter ligger den kvar på 6.1.
 
+Processorfrekvens
+
+pin-kernel.sh låter processorn byta frekvens efter last med governorn
+schedutil, men bara mellan 408 och 1008 MHz (CONFIG_CPU_GOVERNOR,
+CONFIG_CPU_MAX_FREQ och CONFIG_CPU_MIN_FREQ i /boot/dietpi.txt). Alla
+frekvenser i det spannet har samma spänning, 675 mV, så ingen regulator
+behöver byta spänning. Ett spänningsbyte över I2C som hänger ger för låg
+spänning för frekvensen: program kraschar och systemd kan frysa.
+Kärnans temperaturskydd gäller som vanligt. Inställningen gäller från
+nästa start. Ingen omstart görs av installationen för den skull.
+
 Uppdatera
 ---------
 

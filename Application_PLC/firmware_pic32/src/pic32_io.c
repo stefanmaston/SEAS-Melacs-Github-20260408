@@ -491,9 +491,24 @@ bool rtc_chip_read(RtcClock *clk)
     next.hour = from_bcd(raw[2]);
     next.day = from_bcd(raw[3]);
     next.month = from_bcd(raw[4] & 0x1Fu);
-    next.weekday = (uint8_t)(dow - 1u);
-    next.year = (uint16_t)(from_bcd(century) * 100u + from_bcd(raw[6]));
-    if (dow < 1u || dow > 7u || !rtc_valid(&next)) {
+    /* Samma åtta byte som OEM. Året i kretsen är 00–99. Adress 0x13 är inget sekel. */
+    {
+        unsigned year = from_bcd(raw[6]);
+        unsigned cent = from_bcd(century);
+
+        if (cent == 19u || cent == 20u) {
+            year += cent * 100u;
+        } else if (year <= 99u) {
+            year += 2000u;
+        }
+        next.year = (uint16_t)year;
+    }
+    if (dow >= 1u && dow <= 7u) {
+        next.weekday = (uint8_t)(dow - 1u);
+    } else {
+        next.weekday = 0;
+    }
+    if (!rtc_valid(&next)) {
         g_rtc_ok = 0;
         return false;
     }
@@ -527,7 +542,5 @@ bool rtc_chip_write(const RtcClock *clk)
         rtc_out_byte(raw[i]);
     }
     rtc_end();
-    rtc_write_reg(0x13, 0x20);
-    rtc_write_reg(0x0F, 0x80);
     return true;
 }

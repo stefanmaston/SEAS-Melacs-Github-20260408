@@ -35,6 +35,20 @@ function csvEscape(value) {
   return text;
 }
 
+export async function downloadDataloggerFile() {
+  const res = await fetch("/api/datalogger", { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error("Datafilen kunde inte hämtas");
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "MELACS.CSV";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function downloadMelacsCsv(rows) {
   const lines = [
     LOG_KEYS.join(","),

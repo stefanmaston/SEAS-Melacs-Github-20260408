@@ -1,4 +1,5 @@
 import { LOG_KEYS } from "../shared/columns.js";
+import { appendDataloggerRow } from "./datalogger-file.mjs";
 import { HOLD_MS } from "./patience.mjs";
 import { sharedSafetyLog } from "./safety-log.mjs";
 
@@ -175,7 +176,13 @@ export function createRemotePlant(modbus) {
     const now = Date.now();
     if (now - lastLogAt < period) return;
     lastLogAt = now;
-    log.push(rowFrom(snap));
+    const row = rowFrom(snap);
+    log.push(row);
+    try {
+      appendDataloggerRow(row);
+    } catch {
+      /* Kortet har raden. Nästa lyckade skrivning fortsätter filen. */
+    }
     if (log.length > 1500) log.shift();
   }
 
@@ -239,7 +246,7 @@ export function createRemotePlant(modbus) {
     return { minutes: span, rows };
   }
 
-  return {
+  const api = {
     snapshot() {
       if (pending) return pending;
       pending = (async () => {
@@ -358,4 +365,9 @@ export function createRemotePlant(modbus) {
       }
     },
   };
+  const keeper = setInterval(() => {
+    api.snapshot().catch(() => {});
+  }, 2000);
+  if (typeof keeper.unref === "function") keeper.unref();
+  return api;
 }

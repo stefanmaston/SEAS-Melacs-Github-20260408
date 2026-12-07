@@ -67,6 +67,7 @@ void rtc_add_second(RtcClock *clk)
 
 void rtc_init(void)
 {
+    /* Reserv tills kretsen svarar. Supercapen håller kretsens egen tid. */
     g_clk.year = 2000;
     g_clk.month = 1;
     g_clk.day = 1;

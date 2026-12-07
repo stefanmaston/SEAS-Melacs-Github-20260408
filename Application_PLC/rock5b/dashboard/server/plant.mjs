@@ -1,5 +1,7 @@
+import fs from "fs";
 import { LOG_KEYS } from "../shared/columns.js";
 import { challengerSystem } from "./challenger.mjs";
+import { dataloggerPath } from "./datalogger-file.mjs";
 import { createModbus } from "./modbus.mjs";
 import { createRemotePlant } from "./remote.mjs";
 import { sharedSafetyLog } from "./safety-log.mjs";
@@ -374,6 +376,29 @@ export function attachPlant(middlewares) {
     }
     if (url.startsWith("/api/safety") && req.method === "GET") {
       send(res, 200, { rows: sharedSafetyLog().rows() });
+      return;
+    }
+    if (url.startsWith("/api/datalogger") && req.method === "GET") {
+      let file;
+      try {
+        file = dataloggerPath();
+      } catch {
+        send(res, 500, { error: "Datafilen kunde inte öppnas" });
+        return;
+      }
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="MELACS.CSV"');
+      res.setHeader("Cache-Control", "no-store");
+      const stream = fs.createReadStream(file);
+      stream.on("error", () => {
+        if (!res.headersSent) {
+          send(res, 500, { error: "Datafilen kunde inte läsas" });
+          return;
+        }
+        res.destroy();
+      });
+      stream.pipe(res);
       return;
     }
     if (url.startsWith("/api/log") && req.method === "GET") {

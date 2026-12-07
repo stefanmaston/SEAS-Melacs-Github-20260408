@@ -37,6 +37,10 @@ function dropUpstream() {
 
 function onUpstreamData(chunk) {
   upBuffer = Buffer.concat([upBuffer, chunk]);
+  if (upBuffer.length > 6 + 260) {
+    dropUpstream();
+    return;
+  }
   if (!waiter) return;
   const size = frameSize(upBuffer);
   if (size < 0) {

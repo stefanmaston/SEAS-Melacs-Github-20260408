@@ -151,6 +151,12 @@ function localFacts(addrs) {
       if (info.family !== "inet") continue;
       selfAddrs.add(info.local);
       if (mac) macByAddr.set(info.local, mac);
+      if (info.local.startsWith("192.168.1.")) {
+        /* Kortlänken har bara Melacs7 på 192.168.1.160. En svepning av hela nätet ger 254 ARP-sändningar
+           mot kortets lilla Ethernet-krets var tredje minut, utan att hitta något mer. */
+        targets.push("192.168.1.160");
+        continue;
+      }
       for (const host of hostsIn(info.local, info.prefixlen)) targets.push(host);
     }
   }

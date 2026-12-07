@@ -14,6 +14,26 @@ if [ "$(uname -m)" != "aarch64" ] || [ ! -f /boot/dietpiEnv.txt ]; then
   exit 0
 fi
 
+# Processorn får anpassa frekvensen efter last, men bara mellan 408 och 1008 MHz. Alla
+# frekvenser i det spannet har samma spänning (675 mV) i Rock 5B:s tabeller, så ingen
+# regulator behöver byta spänning. Ett hängande spänningsbyte över I2C gav för låg spänning
+# för frekvensen: minnet lästes fel, program kraschade och systemd frös. Temperaturskyddet
+# i kärnan gäller som vanligt. Via DietPis egen inställning, gäller från nästa start.
+dietpi_set() {
+  key=$1
+  value=$2
+  if grep -q "^${key}=" /boot/dietpi.txt; then
+    sed -i "s/^${key}=.*/${key}=${value}/" /boot/dietpi.txt
+  else
+    printf '%s=%s\n' "$key" "$value" >> /boot/dietpi.txt
+  fi
+}
+if [ -f /boot/dietpi.txt ] && [ -d /sys/devices/system/cpu/cpufreq ]; then
+  dietpi_set CONFIG_CPU_GOVERNOR schedutil
+  dietpi_set CONFIG_CPU_MAX_FREQ 1008
+  dietpi_set CONFIG_CPU_MIN_FREQ 408
+fi
+
 cat > /etc/apt/preferences.d/melacs-kernel << 'EOF'
 # Melacs är ett PLC-system. Bara vendor-kärnan 6.1 får installeras.
 Package: linux-image-current-* linux-image-edge-* linux-headers-current-* linux-headers-edge-* linux-dtb-current-* linux-dtb-edge-* linux-libc-dev-current-* linux-libc-dev-edge-* linux-u-boot-*-edge
