@@ -1,4 +1,7 @@
-function AdPort({ x, y, name, value }) {
+import { mcp9700Celsius } from "./format.js";
+
+
+function AdPort({ x, y, name, value, extra }) {
   const missing = value == null || value === "";
   const n = missing ? 0 : Number(value) || 0;
   const fill = missing ? 0 : Math.max(2, Math.min(18, (n / 4095) * 18));
@@ -8,6 +11,7 @@ function AdPort({ x, y, name, value }) {
       {fill > 0 ? <rect x={x + 6} y={y + 24 - fill} width="6" height={fill} className="fill" /> : null}
       <text x={x + 28} y={y + 20} textAnchor="middle" className="silk tiny">{name}</text>
       <text x={x + 22} y={y + 46} textAnchor="middle" className="silk tiny">{missing ? "—" : n}</text>
+      {extra ? <text x={x + 22} y={y + 60} textAnchor="middle" className="silk tiny">{extra}</text> : null}
     </g>
   );
 }
@@ -105,18 +109,19 @@ export function Schematic({ plant }) {
   ];
   const spiExtra = [27, 28, 29, 30];
   const rails = ["3V3", "5V", "12V", "24V", "60V"];
+  // Kontaktnamn enligt OEM-koden (variable_JPx = LAT_SIPy): JP3=SIP1, JP4=SIP0, JP5=SIP3,
+  // JP6=SIP2 och JP7–JP10 = SIP4–SIP7. AO0–AO2 driver ingen utgång i firmware.
   const da = [
     { jp: "JP7", led: "LED10", on: Boolean(sip[4]), value: "SIP4" },
-    { jp: "JP8", led: "LED11", on: live && Number(ao[0]) > 0, value: live ? `AO0 ${ao[0] ?? 0}` : "—" },
-    { jp: "JP9", led: "LED12", on: live && Number(ao[1]) > 0, value: live ? `AO1 ${ao[1] ?? 0}` : "—" },
-    { jp: "JP10", led: "LED13", on: live && Number(ao[2]) > 0, value: live ? `AO2 ${ao[2] ?? 0}` : "—" },
+    { jp: "JP8", led: "LED11", on: Boolean(sip[5]), value: "SIP5" },
+    { jp: "JP9", led: "LED12", on: Boolean(sip[6]), value: "SIP6" },
+    { jp: "JP10", led: "LED13", on: Boolean(sip[7]), value: "SIP7" },
   ];
   const relays = [
-    { jp: "JP3", led: "LED1", on: Boolean(sip[0]) },
-    { jp: "JP4", led: "LED2", on: Boolean(sip[1]) },
-    { jp: "JP5", led: "LED3", on: Boolean(sip[2]) },
-    { jp: "JP6", led: "LED4", on: Boolean(sip[3]) },
-    { jp: "", led: "LED5", on: Boolean(sip[5]) },
+    { jp: "JP3", led: "LED1", name: "SIP1", on: Boolean(sip[1]) },
+    { jp: "JP4", led: "LED2", name: "SIP0", on: Boolean(sip[0]) },
+    { jp: "JP5", led: "LED3", name: "SIP3", on: Boolean(sip[3]) },
+    { jp: "JP6", led: "LED4", name: "SIP2", on: Boolean(sip[2]) },
   ];
 
   return (
@@ -129,7 +134,10 @@ export function Schematic({ plant }) {
 
         <text x="24" y="36" className="silk tiny">A/D</text>
         {ad.slice(0, 8).map((value, i) => (
-          <AdPort key={`ad${i}`} x={24 + i * 52} y={44} name={`AD${i}`} value={value} />
+          <AdPort key={`ad${i}`} x={24 + i * 52} y={44} name={`AD${i}`}
+            value={value}
+            extra={i === 7 && value != null && value !== "" ? `${mcp9700Celsius(value).toFixed(1)} °C` : null}
+          />
         ))}
 
         <text x="656" y="36" className="silk tiny">I/O</text>
@@ -214,12 +222,11 @@ export function Schematic({ plant }) {
         <text x="806" y="384" className="silk strong">SIP relä</text>
         {relays.map((item, i) => (
           <g key={item.led}>
-            {item.jp ? <text x={806} y={416 + i * 28} className="silk">{item.jp}</text> : null}
+            <text x={806} y={416 + i * 28} className="silk">{item.jp}</text>
+            <text x={948} y={416 + i * 28} className="silk tiny">{item.name}</text>
             <Led x={870} y={412 + i * 28} on={item.on} label={item.led} />
           </g>
         ))}
-        <Led x={806} y={560} on={Boolean(sip[6])} label="SIP6" />
-        <Led x={910} y={560} on={Boolean(sip[7])} label="SIP7" />
 
         <text x="24" y="640" className="silk tiny">Matning</text>
         {rails.map((name, i) => (

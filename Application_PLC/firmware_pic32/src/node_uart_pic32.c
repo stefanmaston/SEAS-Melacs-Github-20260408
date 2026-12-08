@@ -11,8 +11,10 @@
 
 void node_uart_init(void)
 {
+#ifndef MELACS_DISPLAY
     PIN_NODE_DE_CLR();
     PIN_NODE_DE_TRIS = 0;
+#endif
     PIN_NODE_TX_TRIS = 0;
     PIN_NODE_RX_TRIS = 1;
 
@@ -26,11 +28,16 @@ void node_uart_init(void)
 
 void node_uart_set_de(int transmit)
 {
+#ifdef MELACS_DISPLAY
+    /* RG6 är displayens DATA0. Ingen riktningsstyrning på RS485. */
+    (void)transmit;
+#else
     if (transmit) {
         PIN_NODE_DE_SET();
     } else {
         PIN_NODE_DE_CLR();
     }
+#endif
 }
 
 int node_uart_write(const uint8_t *data, int len)

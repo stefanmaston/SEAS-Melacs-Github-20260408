@@ -57,7 +57,7 @@ npm test
 npm run dev
 ```
 
-Editorn läser POU:erna i `sd_pack/` och skriver märkningen `@MELACS SAFETY` eller `@MELACS LOCAL`. Skyddsbilden byggs med `python3 tools/compile_protect.py sd_pack`. Den lokala bilden byggs med `python3 tools/compile_local.py sd_pack -o MELACS.LOC`. Lägg `MELACS.LOC` på Melacs SD-kort. OpenPLC Editor på datorn är verktyget för Structured Text. Displaykonceptet för två skärmar ligger i [docs/Melacs_Display_Koncept.md](docs/Melacs_Display_Koncept.md).
+Editorn läser POU:erna i `sd_pack/` och skriver märkningen `@MELACS SAFETY` eller `@MELACS LOCAL`. Skyddsbilden byggs med `python3 tools/compile_protect.py sd_pack`. Den lokala bilden byggs med `python3 tools/compile_local.py sd_pack -o MELACS.LOC`. Lägg `MELACS.LOC` på Melacs SD-kort. OpenPLC Editor på datorn är verktyget för Structured Text. Displaykonceptet för två skärmar ligger i [docs/Melacs_Display_Koncept.md](docs/Melacs_Display_Koncept.md). Hur kortet och displayen flashas, hur klockan (DS1347) ställs och hur texten på displayen skickas står i [docs/Flasha_Melacs7.md](docs/Flasha_Melacs7.md).
 
 ## Bygg host-test (utan XC32)
 
@@ -89,7 +89,8 @@ Resultat: `build/melacs_pic32.hex`. Filen är inte programmerad i kretsen.
 |---|---|
 | DIO0–DIO3 | ingångar |
 | DIO4–DIO7 | utgångar |
-| SIP1, SIP2, SIP4–SIP7 | utgångar. SIP4 är JP7 och LED10. SIP0 och SIP3 har inget bekräftat ben |
+| SIP0–SIP3 | fyra reläutgångar (K1–K4). JP4=SIP0, JP3=SIP1, JP6=SIP2, JP5=SIP3 |
+| SIP4–SIP7 | fyra analoga utgångar JP7–JP10 (0–cirka 10 V via filter och LM258), här bara av eller på |
 | H1/H2 DIS, ALI, BLI | digitala utgångar |
 | H1/H2 AHI, BHI | PWM, 0–65535 |
 | AD0–AD7 | yttre omvandlare, råvärde |

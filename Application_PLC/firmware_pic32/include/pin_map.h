@@ -49,9 +49,13 @@
 #define PIN_DIO7_U1   23
 
 /*
- * Fyra SIP-reläer. Rev 7 flyttade bara SIP1 och SIP2.
+ * Kortet har fyra SIP-reläer, SIP0–SIP3. De drar K1–K4 via T1–T4 (JP3–JP6, LED1–LED4).
+ * Enligt OEM: JP3=SIP1, JP4=SIP0, JP5=SIP3, JP6=SIP2. Rev 7 flyttade bara SIP1 och SIP2.
  * SIP0 är RA1 (TCK, så JTAG stängs i io_init). SIP3 är RB12.
  * SIP1 är RA3. SIP2 är RA2.
+ *
+ * SIP4–SIP7 är inga reläer. De matar var sitt RC-filter (360 kΩ och 470 nF) och en LM258-förstärkare
+ * som ger fyra analoga utgångar, JP7–JP10 med LED10–LED13. Som digital utgång ger de 0 V eller cirka 10 V.
  */
 #define PIN_SIP0_TRIS TRISAbits.TRISA1
 #define PIN_SIP0_LAT  LATAbits.LATA1
@@ -61,7 +65,7 @@
 #define PIN_SIP2_LAT  LATAbits.LATA2
 #define PIN_SIP3_TRIS TRISBbits.TRISB12
 #define PIN_SIP3_LAT  LATBbits.LATB12
-/* SIP4 styr JP7 och LED10. Låg nivå är av. */
+/* SIP4 matar analog utgång JP7 och LED10. Låg nivå är 0 V. */
 #define PIN_SIP4_TRIS TRISDbits.TRISD12
 #define PIN_SIP4_LAT  LATDbits.LATD12
 #define PIN_SIP5_TRIS TRISCbits.TRISC13
@@ -70,6 +74,15 @@
 #define PIN_SIP6_LAT  LATCbits.LATC14
 #define PIN_SIP7_TRIS TRISDbits.TRISD13
 #define PIN_SIP7_LAT  LATDbits.LATD13
+
+/*
+ * Sensormatning (VCCout_ON, RA0). Hög nivå drar relä K5, som kopplar 5 V via
+ * säkring Fuse1 (0,4 A) till stift 1 på AN0–AN7 och IO0–IO7. Efter reset är RA0 en
+ * ingång och reläet är av, så pinnen måste göras till utgång och sättas hög.
+ * OEM-koden gör samma sak i setup.c.
+ */
+#define PIN_VCCOUT_ON_TRIS TRISAbits.TRISA0
+#define PIN_VCCOUT_ON_LAT  LATAbits.LATA0
 
 /* LED7, gul minnesdiod. 3V3 via motstånd, så låg nivå tänder. */
 #define PIN_LED7_TRIS TRISFbits.TRISF1
@@ -156,5 +169,26 @@
  * AD0–AD7 är de åtta yttre analogkanalerna.
  * AI10–AI15 är ingångsregister 10–15. AO0–AO2 är holding 100–102.
  */
+
+/*
+ * Genious-displayen, fyra bitar plus handskakning. Benen är OEM:s (pinDefines.h).
+ * DATA0 på RG6 är samma ben som RS485-nodbussens DE. Nodbussen har därför ingen
+ * riktningsstyrning så länge MELACS_DISPLAY är satt.
+ */
+#define MELACS_DISPLAY 1
+#define PIN_DISP_ATN_TRIS   TRISCbits.TRISC2
+#define PIN_DISP_ATN_LAT    LATCbits.LATC2
+#define PIN_DISP_ACK1_TRIS  TRISEbits.TRISE0
+#define PIN_DISP_ACK1_LAT   LATEbits.LATE0
+#define PIN_DISP_ACK2_TRIS  TRISCbits.TRISC1
+#define PIN_DISP_ACK2_PORT  PORTCbits.RC1
+#define PIN_DISP_D0_TRIS    TRISGbits.TRISG6
+#define PIN_DISP_D0_LAT     LATGbits.LATG6
+#define PIN_DISP_D1_TRIS    TRISEbits.TRISE4
+#define PIN_DISP_D1_LAT     LATEbits.LATE4
+#define PIN_DISP_D2_TRIS    TRISGbits.TRISG15
+#define PIN_DISP_D2_LAT     LATGbits.LATG15
+#define PIN_DISP_D3_TRIS    TRISEbits.TRISE5
+#define PIN_DISP_D3_LAT     LATEbits.LATE5
 
 #endif

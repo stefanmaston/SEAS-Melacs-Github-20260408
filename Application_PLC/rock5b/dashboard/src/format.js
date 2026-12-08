@@ -4,6 +4,13 @@ export function pad(n) {
   return String(n).padStart(2, "0");
 }
 
+/* MCP9700 på en yttre AD-kanal (12 bitar, 3,3 V referens): 500 mV vid 0 °C och 10 mV per grad. */
+export function mcp9700Celsius(raw) {
+  if (raw == null || raw === "") return null;
+  const millivolt = (Number(raw) * 3300) / 4095;
+  return (millivolt - 500) / 10;
+}
+
 export function formatRtc(rtc) {
   if (!rtc) return "—";
   const day = WEEKDAYS[rtc.weekday] || "";

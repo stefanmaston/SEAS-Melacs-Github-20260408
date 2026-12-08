@@ -193,6 +193,10 @@ void io_init(void)
     PIN_SIP6_TRIS = 0;
     PIN_SIP7_TRIS = 0;
 
+    /* Sensormatningen (relä K5) är av efter reset. Hög nivå slår på 5 V till AN- och IO-kontakterna. */
+    PIN_VCCOUT_ON_LAT = 1;
+    PIN_VCCOUT_ON_TRIS = 0;
+
     /* Hög DIS = brygga av. Yttre 10 kΩ till 3,3 V håller av vid reset. */
     PIN_H1_DIS_LAT = 1;
     PIN_H1_ALI_LAT = 0;
@@ -459,10 +463,23 @@ bool rtc_chip_ok(void)
     return g_rtc_ok ? true : false;
 }
 
+/*
+ * DS1347 latchar indata på stigande klockflank. rtc_out_bit sätter biten efter den stigande
+ * flanken och lägger den därför först på nästa flank, så sista biten i en skrivning får
+ * ingen flank förrän den här. Utan den är den sista byten ofullständig och kretsen kastar
+ * hela skrivningen. OEM löser samma sak med en extra nollbyte.
+ */
+static void rtc_latch_last(void)
+{
+    PIN_SPI_SCK_LAT = 1;
+    delay_us(2);
+}
+
 static void rtc_write_reg(uint8_t addr, uint8_t value)
 {
     rtc_begin(addr);
     rtc_out_byte(value);
+    rtc_latch_last();
     rtc_end();
 }
 
@@ -491,7 +508,8 @@ bool rtc_chip_read(RtcClock *clk)
     next.hour = from_bcd(raw[2]);
     next.day = from_bcd(raw[3]);
     next.month = from_bcd(raw[4] & 0x1Fu);
-    /* Samma åtta byte som OEM. Året i kretsen är 00–99. Adress 0x13 är inget sekel. */
+    /* Året i kretsen är 00–99. Århundradet ligger i register 0x13 (läses som 0x93). Efter start står
+       kretsen på 1970-01-01, vilket avvisas här. */
     {
         unsigned year = from_bcd(raw[6]);
         unsigned cent = from_bcd(century);
@@ -535,12 +553,15 @@ bool rtc_chip_write(const RtcClock *clk)
     raw[6] = to_bcd((uint8_t)(clk->year % 100u));
     raw[7] = 0;
 
-    /* WP måste vara 0, annars kastas hela burst-skrivningen. Exakt åtta byte. */
+    /* WP måste vara 0, annars kastas skrivningen. */
     rtc_write_reg(0x0F, 0x00);
+    /* Århundradet ingår inte i burst-skrivningen och står på 19 efter start. */
+    rtc_write_reg(0x13, to_bcd((uint8_t)(clk->year / 100u)));
     rtc_begin(0x3F);
     for (i = 0; i < 8; i++) {
         rtc_out_byte(raw[i]);
     }
+    rtc_latch_last();
     rtc_end();
     return true;
 }

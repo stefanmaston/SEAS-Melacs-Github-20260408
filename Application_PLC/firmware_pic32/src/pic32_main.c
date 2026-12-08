@@ -1,5 +1,6 @@
 #include "pic32_board.h"
 #include "plc_runtime.h"
+#include "display.h"
 
 /*
  * Schemaläggning med Timer1 som tidbas (pic32_tick.c):
@@ -27,6 +28,7 @@ int main(void)
 
     board_init();
     board_set_yield(net_service);
+    display_init();
     plc_runtime_init("MELACS.CSV");
     next_scan = board_millis();
 
@@ -36,6 +38,7 @@ int main(void)
         net_poll();
 
         now = board_millis();
+        display_poll(now);
         if ((int32_t)(now - next_scan) >= 0) {
             plc_runtime_tick();
             memled_poll();

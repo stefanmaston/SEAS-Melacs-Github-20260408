@@ -417,6 +417,20 @@ input:focus, select:focus {
 
 .primary:hover { background: var(--primary-dark); }
 
+/* .actions button gör knappar genomskinliga. Utan den här regeln blir en primär knapp i
+   .actions vit text på vit botten och syns inte (till exempel "Ställ efter den här datorn"). */
+.actions button.primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.actions button.primary:hover { background: var(--primary-dark); }
+
+.actions button.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .actions button:not(.primary):not(.danger),
 .confirm button:not(.danger) {
   color: var(--primary-dark);

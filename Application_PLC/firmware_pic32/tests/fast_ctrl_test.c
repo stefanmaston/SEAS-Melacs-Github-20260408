@@ -232,6 +232,7 @@ static void test_modbus_map(void)
 int test_protect(void);
 int test_loc(void);
 int test_node_bus(void);
+int test_display(void);
 
 int main(void)
 {
@@ -243,6 +244,7 @@ int main(void)
     g_fails += test_protect();
     g_fails += test_loc();
     g_fails += test_node_bus();
+    g_fails += test_display();
     if (g_fails) {
         fprintf(stderr, "%d av %d kontroller fel\n", g_fails, g_checks);
         return 1;

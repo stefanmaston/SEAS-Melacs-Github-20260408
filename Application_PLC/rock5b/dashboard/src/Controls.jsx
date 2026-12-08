@@ -70,6 +70,21 @@ function NoteField({ value, onCommit }) {
   );
 }
 
+/* Enligt schemat: SIP0–SIP3 drar reläerna K1–K4 (JP3–JP6, LED1–LED4). SIP4–SIP7 matar de analoga
+   utgångarna JP7–JP10 (LED10–LED13). */
+const RELAYS = [
+  { sip: 0, jp: "JP4" },
+  { sip: 1, jp: "JP3" },
+  { sip: 2, jp: "JP6" },
+  { sip: 3, jp: "JP5" },
+];
+const ANALOG_OUT = [
+  { sip: 4, jp: "JP7" },
+  { sip: 5, jp: "JP8" },
+  { sip: 6, jp: "JP9" },
+  { sip: 7, jp: "JP10" },
+];
+
 const blankClock = {
   year: "", month: "", day: "", hour: "", minute: "", second: "",
 };
@@ -339,7 +354,8 @@ export function Controls({ plant, busy, onCommand }) {
         </div>
       </section>
       <section className="panel">
-        <h2>Analoga utgångar</h2>
+        <h2>Analoga register AO0–AO2</h2>
+        <p className="muted">Registren finns i kortets Modbus-karta men styr ingen utgång på kortet.</p>
         {cmd.ao.map((value, index) => (
           <Level
             key={index}
@@ -354,18 +370,43 @@ export function Controls({ plant, busy, onCommand }) {
         ))}
       </section>
       <section className="panel">
-        <h2>SIP</h2>
-        <p className="muted">SIP0–SIP3 är de fyra reläportarna. SIP4 är JP7 och LED10, och tänds när den är hög.</p>
+        <h2>SIP, reläer</h2>
+        <p className="muted">
+          Fyra reläutgångar på kortet: SIP0 är JP4, SIP1 är JP3, SIP2 är JP6 och SIP3 är JP5. Lysdioderna LED1–LED4
+          följer reläerna.
+        </p>
         <div className="toggles">
-          {cmd.sip.map((on, index) => (
+          {RELAYS.map(({ sip: index, jp }) => (
             <Toggle
               key={index}
-              pressed={on}
+              pressed={cmd.sip[index]}
               label={`SIP${index}`}
-              hint=""
+              hint={jp}
               onClick={() => {
                 const sip = cmd.sip.slice();
-                sip[index] = !on;
+                sip[index] = !cmd.sip[index];
+                outputs({ sip });
+              }}
+            />
+          ))}
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Analoga utgångar JP7–JP10</h2>
+        <p className="muted">
+          Fyra analoga utgångar via filter och förstärkare, cirka 0–10 V. De styrs av SIP4–SIP7 och här går de bara
+          mellan av (0 V) och på (cirka 10 V). Lysdioderna LED10–LED13 följer dem.
+        </p>
+        <div className="toggles">
+          {ANALOG_OUT.map(({ sip: index, jp }) => (
+            <Toggle
+              key={index}
+              pressed={cmd.sip[index]}
+              label={jp}
+              hint={`SIP${index}`}
+              onClick={() => {
+                const sip = cmd.sip.slice();
+                sip[index] = !cmd.sip[index];
                 outputs({ sip });
               }}
             />

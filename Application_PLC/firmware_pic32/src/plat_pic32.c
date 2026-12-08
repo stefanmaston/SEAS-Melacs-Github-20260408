@@ -1,5 +1,6 @@
 #include "pic32_board.h"
 #include "plc_runtime.h"
+#include "display.h"
 #include "rtc.h"
 
 static uint32_t g_soft_ms;
@@ -24,6 +25,7 @@ void plat_read_inputs(PlcInputs *in)
 void plat_sample_mark(void)
 {
     memled_pulse();
+    display_request();
 }
 
 void plat_write_outputs(const PlcOutputs *out)
