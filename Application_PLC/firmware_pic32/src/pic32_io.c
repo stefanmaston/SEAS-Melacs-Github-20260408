@@ -178,6 +178,7 @@ void io_init(void)
 
     PIN_SIP0_LAT = 0;
     PIN_SIP1_LAT = 0;
+    PIN_SIP1B_LAT = 0;
     PIN_SIP2_LAT = 0;
     PIN_SIP3_LAT = 0;
     PIN_SIP4_LAT = 0;
@@ -186,6 +187,7 @@ void io_init(void)
     PIN_SIP7_LAT = 0;
     PIN_SIP0_TRIS = 0;
     PIN_SIP1_TRIS = 0;
+    PIN_SIP1B_TRIS = 0;
     PIN_SIP2_TRIS = 0;
     PIN_SIP3_TRIS = 0;
     PIN_SIP4_TRIS = 0;
@@ -281,6 +283,7 @@ void io_write(const PlcOutputs *out)
 
     PIN_SIP0_LAT = out->sip[0] ? 1 : 0;
     PIN_SIP1_LAT = out->sip[1] ? 1 : 0;
+    PIN_SIP1B_LAT = out->sip[1] ? 1 : 0;
     PIN_SIP2_LAT = out->sip[2] ? 1 : 0;
     PIN_SIP3_LAT = out->sip[3] ? 1 : 0;
     PIN_SIP4_LAT = out->sip[4] ? 1 : 0;

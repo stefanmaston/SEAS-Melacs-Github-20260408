@@ -68,7 +68,7 @@ Protokollet och timingen:
 * Bildrutan börjar med nibble 0 och sedan 10 (startnibble). Nollan gör att starten tas även om en tidigare bildruta avbröts mitt i ett tecken.
 * ATN ligger kvar hög i 10 ms efter sista nibblet (`DISPLAY_FINISH_MS`). Går ATN låg direkt missar displayen att ACK1 gick låg och läser ett falskt nibble i början av nästa bildruta, vilket blir ett löst tecken på skärmen.
 * Om displayen inte svarar inom 500 ms avbryts bildrutan och nästa försök görs efter 5 s. En display som tappat matningen får alltså tillbaka texten inom några sekunder.
-* RG6 är både DATA0 för displayen och driftsriktning för RS485-nodbussen. Med `MELACS_DISPLAY` definierad finns ingen riktningsstyrning på nodbussen.
+* RG6 är bara displayens DATA0. RS485-nodbussen (UART5) är borttagen, se avsnittet Reläer nedan.
 * Loggan ritas bara när displayen själv startar. Det finns inget kommando för att rita om den.
 
 ## Flasha displayen
@@ -79,3 +79,21 @@ Displayen programmeras via J6 med PICkit 3. Pinnarna på J6: 1 MCLR, 2 3V3, 3 GN
 * Datapaketet `PIC18F-J_DFP` version **1.2.31** behövs i `~/.mchp_packs/Microchip/PIC18F-J_DFP/1.2.31`. Nyare versioner saknar PICkit 3. Hämta från `https://packs.download.microchip.com/Microchip.PIC18F-J_DFP.1.2.31.atpack` och packa upp där.
 * Ta alltid en kopia av displayens flash först (`Read` eller `ipecmd`). Kopian från 2026-12-08 ligger i `firmware_pic32/build/backup/` (gitignorerad).
 * Displayens hex är OEM:s `DispMelacs.X.Latest 07-02-2023.hex`. Dess egna texter (namn, version, "Compiled on:", datum och tid) är blankade genom att första byten i varje sträng satts till 0. Loggan är orörd. Teckenstorleken går inte att ändra utan att bygga om displayens firmware, och MPLAB C18 finns inte.
+
+## Lokal bild på SD-kortet
+
+`MELACS.LOC` ligger i roten på SD-kortet och läses vid start (`loc_load_sd`). Ogiltig eller saknad fil ger ingen lokal körning. Bygg den med `python3 tools/compile_local.py sd_pack -o MELACS.LOC` och kopiera filen till SD-kortet. Den kan också skickas över Modbus (holding 400) och sparas till SD med `loc_ctrl` = 4.
+
+## Spärrar
+
+Skyddsbilden (`MPI1`) krävs inte för att utgångarna ska kunna styras. Saknad eller ogiltig skyddsbild spärrar ingenting, och manuell körning från melacs.local och OpenPLC går igenom. Skyddsbilden ligger bara i RAM och försvinner vid omstart. Laddas den upp (`tools/compile_protect.py sd_pack --upload HOST PORT`) lägger den sina spärrar ovanpå. Utan master och utan lokal bild är utgångarna inaktiva.
+
+## Reläer och SIP1
+
+Ändring 4 i `MLC-2022-002_RevB` (T2-basen från U11p34 till U11p50 / RA3) är inte gjord på kortet. T2-basen, alltså K1, JP3 och LED1, ligger kvar på RF13 (ben 39, tidigare UART5 TX). Firmwaren driver därför SIP1 på både RA3 och RF13, och UART5 slås aldrig på. RS485-nodbussen mot sensornoderna fungerar inte på detta kort. Gör man trådändring 4 kan RF13-utgången tas bort ur `pic32_io.c` (`PIN_SIP1B_*`) och UART5 återinföras.
+
+Kontakter och lysdioder: JP3 = K1 = LED1 = SIP1, JP4 = K2 = LED2 = SIP0, JP5 = K3 = LED4 = SIP3, JP6 = K4 = LED3 = SIP2. SIP4–SIP7 ger 0 eller 10 V på JP7–JP10 med LED10–LED13.
+
+## Manuell körning (melacs.local)
+
+OpenPLC skriver om utgångarna ungefär var 100:e ms via Modbus-proxyn. Under Drift på melacs.local finns väljaren Manuell körning. På betyder att proxyn svarar OK på OpenPLC:s skrivningar utan att skicka dem till kortet, medan sidans egna skrivningar (port 1503) går igenom. Läget gäller bara tills proxyn startar om. Styrning: `GET/POST http://127.0.0.1:1504/manual` med `{"on":true}`.

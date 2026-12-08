@@ -18,9 +18,10 @@ Programmet main håller H1_DIS och H2_DIS på TRUE.
 TRUE betyder att H-bryggorna JP18 och JP19 är av.
 Släpp spärren bara när drivningen ska vara på.
 
-Kortet lämnar de fysiska utgångarna av tills en master har skrivit
-inom de senaste 50 PLC-svepen, safe_mode (%MW0) är 0 och en giltig
-skyddsbild ligger i PIC32. 1 i safe_mode betyder säkra utgångar.
+Kortet lämnar de fysiska utgångarna inaktiva tills en master har skrivit
+inom de senaste 50 PLC-svepen och safe_mode (%MW0) är 0. En skyddsbild
+krävs inte. Finns en giltig sådan i PIC32 lägger den sina spärrar ovanpå.
+1 i safe_mode betyder inaktiva utgångar.
 
 Säkerhetsrelaterad POU
   Kryssa i Melacs skyddsmärkning (Application_PLC/editor).

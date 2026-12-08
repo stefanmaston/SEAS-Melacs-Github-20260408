@@ -2,6 +2,7 @@ import fs from "fs";
 import { LOG_KEYS } from "../shared/columns.js";
 import { challengerSystem } from "./challenger.mjs";
 import { dataloggerPath } from "./datalogger-file.mjs";
+import { createManualControl } from "./manual.mjs";
 import { createModbus } from "./modbus.mjs";
 import { createRemotePlant } from "./remote.mjs";
 import { sharedSafetyLog } from "./safety-log.mjs";
@@ -209,12 +210,15 @@ function createPlant() {
     pushLog(t + offset);
   }
 
+  let simManual = false;
+
   function snapshot() {
     maybeLog();
     const d = boardNow();
     return {
       source: "sim",
       host: "192.168.1.160",
+      manual: simManual,
       rtc: rtcOf(d),
       inputs: measure(d.getTime()),
       commanded: copyCmd(cmd),
@@ -314,6 +318,10 @@ function createPlant() {
       if (body.op === "holding") return setHolding(body);
       if (body.op === "outputs") return setOutputs(body);
       if (body.op === "beep") return null;
+      if (body.op === "manual") {
+        simManual = body.on === true;
+        return null;
+      }
       return "Okänd åtgärd.";
     },
   };
@@ -322,9 +330,13 @@ function createPlant() {
 const melacsHost = process.env.MELACS_HOST || "127.0.0.1";
 const melacsPort = Number(process.env.MELACS_PORT || 1502);
 
+// Dashboardens egen port i proxyn, så att manuella skrivningar går igenom i manuellt läge.
+const manualPort = Number(process.env.MELACS_MANUAL_PORT || (melacsPort === 1502 ? 1503 : melacsPort));
+const controlPort = Number(process.env.MELACS_CONTROL_PORT || 1504);
+
 const plant = process.env.MELACS_MODE === "sim"
   ? createPlant()
-  : createRemotePlant(createModbus(melacsHost, melacsPort));
+  : createRemotePlant(createModbus(melacsHost, manualPort), createManualControl(melacsHost, controlPort));
 
 function send(res, status, payload) {
   const body = JSON.stringify(payload);

@@ -328,6 +328,27 @@ export function Controls({ plant, busy, onCommand }) {
             />
           </label>
         </div>
+        <div className="split">
+          <label>
+            Manuell körning
+            <select
+              value={plant.manual ? "1" : "0"}
+              onChange={(event) =>
+                onCommand(
+                  { op: "manual", on: event.target.value === "1" },
+                  event.target.value === "1" ? "Manuell körning på. OpenPLC:s utgångar ignoreras." : "OpenPLC styr utgångarna igen.",
+                )
+              }
+            >
+              <option value="0">Av, OpenPLC styr utgångarna</option>
+              <option value="1">På, OpenPLC:s utgångar ignoreras</option>
+            </select>
+          </label>
+        </div>
+        <p className="muted">
+          I manuell körning skriver bara den här sidan till utgångarna. OpenPLC läser vidare men dess skrivningar
+          släpps inte till kortet. Läget nollas när lådan startar om.
+        </p>
         <div className="actions">
           <button type="button" className="primary" disabled={busy} onClick={() => onCommand({ op: "beep" }, "Kort signal skickad.")}>
             Kort signal

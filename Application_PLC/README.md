@@ -8,15 +8,15 @@ Ny, generell Melacs-linje. **Rör inte** `Application_OEM/` — den gamla OEM-fi
 | Rock 5B (`rock5b`) | OpenPLC Runtime v4. Den övergripande styrningen programmeras i OpenPLC Editor. |
 | Kontrakt (`shared`) | Samma Modbus/IEC-register för firmware, OpenPLC och dashboard. |
 
-Utan PLC-program ligger utgångarna i safe: DIO av, AO0–AO2 är 0. Loggern skriver ändå CSV med tidsstämpel.
+Utan PLC-program och utan manuell körning ligger utgångarna inaktiva: DIO av, AO0–AO2 är 0. Det är ett utgångsläge och inga spärrar. Manuell körning från melacs.local och OpenPLC blockeras inte av att skyddsbilden saknas. Loggern skriver ändå CSV med tidsstämpel.
 
 ## Loop
 
 1. Läs RTCC och ingångar
 2. Åldra mastern. Utebliven Modbus-trafik i 50 PLC-svep släpper den
-3. Kör skyddsbilden. Saknas den, är den ogiltig eller tar varvet mer än 64 instruktioner: `safe_outputs()`
-4. Om `safe_mode` är 0 och skyddsbilden är giltig: ta OpenPLC-bilden för oägda utgångar när mastern är färsk, lägg den lokala bilden ovanpå ägda utgångar, sedan skyddsbildens spärrar
-5. Annars: `safe_outputs()`
+3. Kör skyddsbilden, om en giltig sådan är laddad. Saknas den eller är den ogiltig, ger det inga spärrar och blockerar inte utgångarna
+4. Om `safe_mode` är 0: ta OpenPLC-bilden (eller manuella skrivningar från melacs.local) för oägda utgångar när mastern är färsk, lägg den lokala bilden ovanpå ägda utgångar, och sedan skyddsbildens spärrar om en giltig skyddsbild finns
+5. Annars (safe_mode 1, eller ingen färsk master och ingen lokal bild): `safe_outputs()`, alltså alla utgångar inaktiva
 6. `logger_tick()` — sampel varje sekund, medelvärde sparas var `log_period_s` (förval 6). Raden läggs sist i filen. `MELACS.BAK` får samma rad högst en gång i timmen. Säkerhetshändelser skrivs till `MELACS.SAF` och ligger i en buffert tills Rock 5B kvitterar dem.
 7. Skriv fysiska utgångar och publicera Modbus
 

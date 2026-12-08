@@ -508,9 +508,9 @@ static int run_tests(void)
 
     expect(write_coil(16, 1) == 0, "skriv coil DIO4");
     plc_runtime_tick();
-    expect(plc_status()->plc_loaded && !plc_status()->plc_running,
-           "saknad skyddsbild håller safe");
-    expect(outputs_are_safe(plc_outputs()), "fysiska utgångar safe utan bild");
+    expect(plc_status()->plc_loaded && plc_status()->plc_running,
+           "saknad skyddsbild spärrar inte körning");
+    expect(plc_outputs()->dio_out[0], "DIO4 följer coil utan skyddsbild");
     {
         uint8_t image[16];
         expect(commit_image(image, end_image(image)) == 0, "tom skyddsbild");
@@ -584,8 +584,8 @@ static int run_tests(void)
         expect(write_coil(16, 1) == 0, "master fräsch inför fel bild");
         expect(commit_image(image, bad_len) == 0, "felaktig bild skrivs");
         plc_runtime_tick();
-        expect(!plc_status()->plc_running, "fel kontrollsumma håller safe");
-        expect(outputs_are_safe(plc_outputs()), "fel bild ger safe_outputs");
+        expect(plc_status()->plc_running, "fel skyddsbild spärrar inte körning");
+        expect(!protect_ok(), "fel kontrollsumma fäller bilden");
     }
     {
         uint8_t body[8];

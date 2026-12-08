@@ -89,7 +89,9 @@ void plc_runtime_tick(void)
         g_st.plc_running = false;
         g_st.loc_running = false;
         safe_outputs(&g_out);
-        if (g_st.safe_mode == 0 && protect_ok()) {
+        /* Saknad skyddsbild spärrar inte längre manuell körning eller OpenPLC. Utan master
+         * och utan lokal bild är utgångarna inaktiva (safe_outputs). */
+        if (g_st.safe_mode == 0) {
             if (master) {
                 g_out = cmd;
                 g_st.plc_running = true;
@@ -104,7 +106,9 @@ void plc_runtime_tick(void)
                     g_st.plc_running = true;
                 }
             }
-            protect_apply(pout.mask, &g_out);
+            if (protect_ok()) {
+                protect_apply(pout.mask, &g_out);
+            }
         } else {
             safe_outputs(&g_out);
         }
@@ -114,8 +118,8 @@ void plc_runtime_tick(void)
         /* Snabba PID-kanaler får bara driva när PLC-utgångarna är släppta. */
         fast_ctrl_set_run(g_st.plc_running);
         fast_ctrl_set_guard(
-            !protect_ok() || (pout.mask & PROT_INH_H1) != 0,
-            !protect_ok() || (pout.mask & PROT_INH_H2) != 0);
+            protect_ok() && (pout.mask & PROT_INH_H1) != 0,
+            protect_ok() && (pout.mask & PROT_INH_H2) != 0);
         {
             uint16_t trip = 0;
             (void)fast_ctrl_read_input(300u, &trip);

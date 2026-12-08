@@ -88,7 +88,7 @@ function rowFrom(snap) {
   };
 }
 
-export function createRemotePlant(modbus) {
+export function createRemotePlant(modbus, manualControl) {
   const log = [];
   let lastLogAt = 0;
 
@@ -138,9 +138,11 @@ export function createRemotePlant(modbus) {
       second: holding[7],
       weekday: holding[8],
     };
+    const manual = manualControl ? await manualControl.get() : false;
     return {
       source: "modbus",
       host: "192.168.1.160",
+      manual,
       rtc,
       inputs: live,
       commanded,
@@ -327,6 +329,15 @@ export function createRemotePlant(modbus) {
             return "Programmet i kortet kan inte ge signalen ännu. Programmera om kortet.";
           }
           throw err;
+        }
+        return null;
+      }
+      if (body.op === "manual") {
+        if (!manualControl) return "Manuell körning finns inte här.";
+        try {
+          await manualControl.set(body.on === true);
+        } catch (err) {
+          return err.message || "Manuell körning kunde inte ändras.";
         }
         return null;
       }

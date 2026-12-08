@@ -10,6 +10,8 @@ Environment=MELACS_UPSTREAM_HOST=192.168.1.160
 Environment=MELACS_UPSTREAM_PORT=502
 Environment=MELACS_PROXY_HOST=127.0.0.1
 Environment=MELACS_PROXY_PORT=1502
+Environment=MELACS_MANUAL_PORT=1503
+Environment=MELACS_CONTROL_PORT=1504
 ExecStart=/usr/bin/node /opt/melacs-dashboard/server/modbus-proxy.mjs
 Restart=always
 RestartSec=1

@@ -61,6 +61,13 @@
 #define PIN_SIP0_LAT  LATAbits.LATA1
 #define PIN_SIP1_TRIS TRISAbits.TRISA3
 #define PIN_SIP1_LAT  LATAbits.LATA3
+/*
+ * På detta kort sitter T2-basen (K1, JP3, LED1) kvar på den gamla SIP1-nätet, som är RF13 (ben 39,
+ * tidigare UART5 TX/RS485T). Trådändring 4 (U11p50 till T2p1) är inte gjord. SIP1 drivs därför
+ * på både RA3 och RF13, och RS485-nodbussen på UART5 är borttagen.
+ */
+#define PIN_SIP1B_TRIS TRISFbits.TRISF13
+#define PIN_SIP1B_LAT  LATFbits.LATF13
 #define PIN_SIP2_TRIS TRISAbits.TRISA2
 #define PIN_SIP2_LAT  LATAbits.LATA2
 #define PIN_SIP3_TRIS TRISBbits.TRISB12
@@ -152,15 +159,8 @@
 #define PIN_H2_BLI_CLR()  (LATECLR = 1u << 3)
 
 /*
- * Modbus RTU mot mätpunkten. UART5 sitter fast på RF13 (TX, ben 39) och
- * RF12 (RX, ben 40). DE på RG6 (ben 10) driver transceivern. RG13 är
- * H1:s lågsida, så riktningsbenet skrivs med LATGSET/LATGCLR.
+ * RS485-nodbussen på UART5 är borttagen. RF13 (ben 39) är nu SIP1 och RG6 används bara av displayen.
  */
-#define PIN_NODE_TX_TRIS TRISFbits.TRISF13
-#define PIN_NODE_RX_TRIS TRISFbits.TRISF12
-#define PIN_NODE_DE_SET() (LATGSET = 1u << 6)
-#define PIN_NODE_DE_CLR() (LATGCLR = 1u << 6)
-#define PIN_NODE_DE_TRIS TRISGbits.TRISG6
 
 /*
  * Inbyggd ADC, samma skanningsordning som på kortet:
@@ -172,10 +172,7 @@
 
 /*
  * Genious-displayen, fyra bitar plus handskakning. Benen är OEM:s (pinDefines.h).
- * DATA0 på RG6 är samma ben som RS485-nodbussens DE. Nodbussen har därför ingen
- * riktningsstyrning så länge MELACS_DISPLAY är satt.
  */
-#define MELACS_DISPLAY 1
 #define PIN_DISP_ATN_TRIS   TRISCbits.TRISC2
 #define PIN_DISP_ATN_LAT    LATCbits.LATC2
 #define PIN_DISP_ACK1_TRIS  TRISEbits.TRISE0
