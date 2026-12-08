@@ -4,7 +4,7 @@ Filerna är flashade och provade på kortet 2026-12-08. Kontrollsummor finns i `
 
 | Fil | Enhet | Innehåll |
 |---|---|---|
-| `Melacs7_PIC32_20261208.hex` | Melacs7, PIC32MX795F512L | Realtidsfirmware (källa i `../`, byggd från commit `8141f87`). Visar Rev `25dd3cf` på displayen. |
+| `Melacs7_PIC32_20261208.hex` | Melacs7, PIC32MX795F512L | Realtidsfirmware (källa i `../`, byggd från commit `bf0bdb0`, som är samma källa som alla senare commits i `src/` och `include/`). Visar Rev `bf0bdb0` på displayen. |
 | `DispMelacs_PIC18_20261208.hex` | Displaymodulen, PIC18F67J93 | OEM:s `DispMelacs.X.Latest 07-02-2023.hex` med displayens egna texter blankade (Rev, "Compiled on:", datum, tid). Loggan är orörd. |
 
 ## Vad Melacs7-firmwaren förutsätter om kortet
