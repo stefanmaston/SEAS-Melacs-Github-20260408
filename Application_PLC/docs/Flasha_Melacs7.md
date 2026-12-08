@@ -1,5 +1,7 @@
 # Flasha Melacs7 och displayen
 
+Färdiga hexfiler för Melacs7 och displayen finns i `firmware_pic32/release/`, med kontrollsummor och flashinstruktion.
+
 Anteckningar till nästa gång. Gäller kortet MELACS7 (PIC32MX795F512L) och displaymodulen (PIC18F67J93).
 
 ## Bygga PIC32-firmwaren
