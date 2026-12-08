@@ -92,7 +92,7 @@ Skyddsbilden (`MPI1`) krävs inte för att utgångarna ska kunna styras. Saknad 
 
 Ändring 3 och 4 i `MLC-2022-002_RevB` (T3- och T2-baserna flyttas till RA2 och RA3) är inte gjorda på kortet. T2-basen (K1) ligger kvar på RF13 (ben 39, ex UART5 TX) och T3-basen (K4) på RF12 (ben 40, ex UART5 RX). Firmwaren driver därför K1 på både RA3 och RF13 och K4 på både RA2 och RF12, och UART5 slås aldrig på. RS485-nodbussen mot sensornoderna fungerar inte på detta kort. Gör man trådändringarna kan RF-benen (`PIN_K1B_*`, `PIN_K4B_*` i `pin_map.h`) tas bort och UART5 återinföras.
 
-SIP0–SIP3 följer reläernas ordning på kortet: SIP0 = K1 = JP3 = LED1, SIP1 = K2 = JP4 = LED2, SIP2 = K3 = JP5 = LED4, SIP3 = K4 = JP6 = LED3. K4/JP6/LED3 på RF12 är en slutsats från att RA2 inte slog något, och är inte provat ännu. SIP4–SIP7 ger 0 eller 10 V på JP7–JP10 med LED10–LED13.
+SIP0–SIP3 följer reläernas ordning på kortet: SIP0 = K1 = JP3 = LED1, SIP1 = K2 = JP4 = LED2, SIP2 = K3 = JP5 = LED4, SIP3 = K4 = JP6 = LED3. K4/JP6/LED3 drivs via RF12, eftersom RA2 inte slog något. Provat och bekräftat på kortet 2026-12-08, tillsammans med JP7–JP10. SIP4–SIP7 ger 0 eller 10 V på JP7–JP10 med LED10–LED13.
 
 ## Manuell körning (melacs.local)
 
