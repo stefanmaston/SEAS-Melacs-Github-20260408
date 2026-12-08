@@ -89,7 +89,7 @@ Resultat: `build/melacs_pic32.hex`. Filen är inte programmerad i kretsen.
 |---|---|
 | DIO0–DIO3 | ingångar |
 | DIO4–DIO7 | utgångar |
-| SIP0–SIP3 | fyra reläutgångar (K1–K4). JP4=SIP0, JP3=SIP1, JP6=SIP2, JP5=SIP3 |
+| SIP0–SIP3 | fyra reläutgångar (K1–K4). JP3=SIP0 (LED1), JP4=SIP1 (LED2), JP5=SIP2 (LED4), JP6=SIP3 (LED3) |
 | SIP4–SIP7 | fyra analoga utgångar JP7–JP10 (0–cirka 10 V via filter och LM258), här bara av eller på |
 | H1/H2 DIS, ALI, BLI | digitala utgångar |
 | H1/H2 AHI, BHI | PWM, 0–65535 |

@@ -159,7 +159,7 @@ static int board_celsius(uint16_t counts)
 
 void io_init(void)
 {
-    /* RA1 är TCK. JTAG måste vara av innan SIP0 kan drivas. */
+    /* RA1 är TCK. JTAG måste vara av innan K2 (RA1) kan drivas. */
     DDPCONbits.JTAGEN = 0;
 
     PIN_DIO0_TRIS = 1;
@@ -176,20 +176,22 @@ void io_init(void)
     PIN_DIO6_TRIS = 0;
     PIN_DIO7_TRIS = 0;
 
-    PIN_SIP0_LAT = 0;
-    PIN_SIP1_LAT = 0;
-    PIN_SIP1B_LAT = 0;
-    PIN_SIP2_LAT = 0;
-    PIN_SIP3_LAT = 0;
+    PIN_K1_LAT = 0;
+    PIN_K1B_LAT = 0;
+    PIN_K2_LAT = 0;
+    PIN_K3_LAT = 0;
+    PIN_K4_LAT = 0;
+    PIN_K4B_LAT = 0;
     PIN_SIP4_LAT = 0;
     PIN_SIP5_LAT = 0;
     PIN_SIP6_LAT = 0;
     PIN_SIP7_LAT = 0;
-    PIN_SIP0_TRIS = 0;
-    PIN_SIP1_TRIS = 0;
-    PIN_SIP1B_TRIS = 0;
-    PIN_SIP2_TRIS = 0;
-    PIN_SIP3_TRIS = 0;
+    PIN_K1_TRIS = 0;
+    PIN_K1B_TRIS = 0;
+    PIN_K2_TRIS = 0;
+    PIN_K3_TRIS = 0;
+    PIN_K4_TRIS = 0;
+    PIN_K4B_TRIS = 0;
     PIN_SIP4_TRIS = 0;
     PIN_SIP5_TRIS = 0;
     PIN_SIP6_TRIS = 0;
@@ -281,11 +283,12 @@ void io_write(const PlcOutputs *out)
     PIN_DIO6_LAT = out->dio_out[2] ? 1 : 0;
     PIN_DIO7_LAT = out->dio_out[3] ? 1 : 0;
 
-    PIN_SIP0_LAT = out->sip[0] ? 1 : 0;
-    PIN_SIP1_LAT = out->sip[1] ? 1 : 0;
-    PIN_SIP1B_LAT = out->sip[1] ? 1 : 0;
-    PIN_SIP2_LAT = out->sip[2] ? 1 : 0;
-    PIN_SIP3_LAT = out->sip[3] ? 1 : 0;
+    PIN_K1_LAT = out->sip[0] ? 1 : 0;
+    PIN_K1B_LAT = out->sip[0] ? 1 : 0;
+    PIN_K2_LAT = out->sip[1] ? 1 : 0;
+    PIN_K3_LAT = out->sip[2] ? 1 : 0;
+    PIN_K4_LAT = out->sip[3] ? 1 : 0;
+    PIN_K4B_LAT = out->sip[3] ? 1 : 0;
     PIN_SIP4_LAT = out->sip[4] ? 1 : 0;
     PIN_SIP5_LAT = out->sip[5] ? 1 : 0;
     PIN_SIP6_LAT = out->sip[6] ? 1 : 0;

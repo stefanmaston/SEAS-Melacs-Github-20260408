@@ -49,29 +49,33 @@
 #define PIN_DIO7_U1   23
 
 /*
- * Kortet har fyra SIP-reläer, SIP0–SIP3. De drar K1–K4 via T1–T4 (JP3–JP6, LED1–LED4).
- * Enligt OEM: JP3=SIP1, JP4=SIP0, JP5=SIP3, JP6=SIP2. Rev 7 flyttade bara SIP1 och SIP2.
- * SIP0 är RA1 (TCK, så JTAG stängs i io_init). SIP3 är RB12.
- * SIP1 är RA3. SIP2 är RA2.
+ * Kortet har fyra reläer K1–K4 (JP3–JP6, LED1, LED2, LED4, LED3) som drivs av T2, T1, T4 och T3.
+ * Registren SIP0–SIP3 följer reläernas ordning på kortet: SIP0 = K1 = JP3 = LED1,
+ * SIP1 = K2 = JP4 = LED2, SIP2 = K3 = JP5 = LED4 och SIP3 = K4 = JP6 = LED3.
+ *
+ * Benen är kortets, uppmätta mot kortet och inte OEM:s namn:
+ *   K1 (T2): RA3 och RF13. T2-basen ligger kvar på gamla SIP1-nätet, RF13 (ben 39, ex UART5 TX).
+ *   K2 (T1): RA1 (TCK, så JTAG stängs i io_init).
+ *   K3 (T4): RB12.
+ *   K4 (T3): RA2 och RF12 (ben 40, ex UART5 RX). RF12 är gamla SIP2-nätet.
+ * Trådändring 3 och 4 i MLC-2022-002_RevB är alltså inte gjorda. Båda benen i varje par drivs lika,
+ * och RS485-nodbussen på UART5 är borttagen.
  *
  * SIP4–SIP7 är inga reläer. De matar var sitt RC-filter (360 kΩ och 470 nF) och en LM258-förstärkare
  * som ger fyra analoga utgångar, JP7–JP10 med LED10–LED13. Som digital utgång ger de 0 V eller cirka 10 V.
  */
-#define PIN_SIP0_TRIS TRISAbits.TRISA1
-#define PIN_SIP0_LAT  LATAbits.LATA1
-#define PIN_SIP1_TRIS TRISAbits.TRISA3
-#define PIN_SIP1_LAT  LATAbits.LATA3
-/*
- * På detta kort sitter T2-basen (K1, JP3, LED1) kvar på den gamla SIP1-nätet, som är RF13 (ben 39,
- * tidigare UART5 TX/RS485T). Trådändring 4 (U11p50 till T2p1) är inte gjord. SIP1 drivs därför
- * på både RA3 och RF13, och RS485-nodbussen på UART5 är borttagen.
- */
-#define PIN_SIP1B_TRIS TRISFbits.TRISF13
-#define PIN_SIP1B_LAT  LATFbits.LATF13
-#define PIN_SIP2_TRIS TRISAbits.TRISA2
-#define PIN_SIP2_LAT  LATAbits.LATA2
-#define PIN_SIP3_TRIS TRISBbits.TRISB12
-#define PIN_SIP3_LAT  LATBbits.LATB12
+#define PIN_K1_TRIS  TRISAbits.TRISA3
+#define PIN_K1_LAT   LATAbits.LATA3
+#define PIN_K1B_TRIS TRISFbits.TRISF13
+#define PIN_K1B_LAT  LATFbits.LATF13
+#define PIN_K2_TRIS  TRISAbits.TRISA1
+#define PIN_K2_LAT   LATAbits.LATA1
+#define PIN_K3_TRIS  TRISBbits.TRISB12
+#define PIN_K3_LAT   LATBbits.LATB12
+#define PIN_K4_TRIS  TRISAbits.TRISA2
+#define PIN_K4_LAT   LATAbits.LATA2
+#define PIN_K4B_TRIS TRISFbits.TRISF12
+#define PIN_K4B_LAT  LATFbits.LATF12
 /* SIP4 matar analog utgång JP7 och LED10. Låg nivå är 0 V. */
 #define PIN_SIP4_TRIS TRISDbits.TRISD12
 #define PIN_SIP4_LAT  LATDbits.LATD12

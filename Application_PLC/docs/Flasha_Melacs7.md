@@ -88,11 +88,11 @@ Displayen programmeras via J6 med PICkit 3. Pinnarna på J6: 1 MCLR, 2 3V3, 3 GN
 
 Skyddsbilden (`MPI1`) krävs inte för att utgångarna ska kunna styras. Saknad eller ogiltig skyddsbild spärrar ingenting, och manuell körning från melacs.local och OpenPLC går igenom. Skyddsbilden ligger bara i RAM och försvinner vid omstart. Laddas den upp (`tools/compile_protect.py sd_pack --upload HOST PORT`) lägger den sina spärrar ovanpå. Utan master och utan lokal bild är utgångarna inaktiva.
 
-## Reläer och SIP1
+## Reläer och SIP
 
-Ändring 4 i `MLC-2022-002_RevB` (T2-basen från U11p34 till U11p50 / RA3) är inte gjord på kortet. T2-basen, alltså K1, JP3 och LED1, ligger kvar på RF13 (ben 39, tidigare UART5 TX). Firmwaren driver därför SIP1 på både RA3 och RF13, och UART5 slås aldrig på. RS485-nodbussen mot sensornoderna fungerar inte på detta kort. Gör man trådändring 4 kan RF13-utgången tas bort ur `pic32_io.c` (`PIN_SIP1B_*`) och UART5 återinföras.
+Ändring 3 och 4 i `MLC-2022-002_RevB` (T3- och T2-baserna flyttas till RA2 och RA3) är inte gjorda på kortet. T2-basen (K1) ligger kvar på RF13 (ben 39, ex UART5 TX) och T3-basen (K4) på RF12 (ben 40, ex UART5 RX). Firmwaren driver därför K1 på både RA3 och RF13 och K4 på både RA2 och RF12, och UART5 slås aldrig på. RS485-nodbussen mot sensornoderna fungerar inte på detta kort. Gör man trådändringarna kan RF-benen (`PIN_K1B_*`, `PIN_K4B_*` i `pin_map.h`) tas bort och UART5 återinföras.
 
-Kontakter och lysdioder: JP3 = K1 = LED1 = SIP1, JP4 = K2 = LED2 = SIP0, JP5 = K3 = LED4 = SIP3, JP6 = K4 = LED3 = SIP2. SIP4–SIP7 ger 0 eller 10 V på JP7–JP10 med LED10–LED13.
+SIP0–SIP3 följer reläernas ordning på kortet: SIP0 = K1 = JP3 = LED1, SIP1 = K2 = JP4 = LED2, SIP2 = K3 = JP5 = LED4, SIP3 = K4 = JP6 = LED3. K4/JP6/LED3 på RF12 är en slutsats från att RA2 inte slog något, och är inte provat ännu. SIP4–SIP7 ger 0 eller 10 V på JP7–JP10 med LED10–LED13.
 
 ## Manuell körning (melacs.local)
 

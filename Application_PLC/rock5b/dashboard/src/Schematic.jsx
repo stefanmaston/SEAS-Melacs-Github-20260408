@@ -109,8 +109,8 @@ export function Schematic({ plant }) {
   ];
   const spiExtra = [27, 28, 29, 30];
   const rails = ["3V3", "5V", "12V", "24V", "60V"];
-  // Kontaktnamn enligt OEM-koden (variable_JPx = LAT_SIPy): JP3=SIP1, JP4=SIP0, JP5=SIP3,
-  // JP6=SIP2 och JP7–JP10 = SIP4–SIP7. AO0–AO2 driver ingen utgång i firmware.
+  // SIP0–SIP3 följer reläernas ordning på kortet: JP3=SIP0 (LED1), JP4=SIP1 (LED2), JP5=SIP2 (LED4),
+  // JP6=SIP3 (LED3). JP7–JP10 = SIP4–SIP7. AO0–AO2 driver ingen utgång i firmware.
   const da = [
     { jp: "JP7", led: "LED10", on: Boolean(sip[4]), value: "SIP4" },
     { jp: "JP8", led: "LED11", on: Boolean(sip[5]), value: "SIP5" },
@@ -118,10 +118,10 @@ export function Schematic({ plant }) {
     { jp: "JP10", led: "LED13", on: Boolean(sip[7]), value: "SIP7" },
   ];
   const relays = [
-    { jp: "JP3", led: "LED1", name: "SIP1", on: Boolean(sip[1]) },
-    { jp: "JP4", led: "LED2", name: "SIP0", on: Boolean(sip[0]) },
-    { jp: "JP5", led: "LED3", name: "SIP3", on: Boolean(sip[3]) },
-    { jp: "JP6", led: "LED4", name: "SIP2", on: Boolean(sip[2]) },
+    { jp: "JP3", led: "LED1", name: "SIP0", on: Boolean(sip[0]) },
+    { jp: "JP4", led: "LED2", name: "SIP1", on: Boolean(sip[1]) },
+    { jp: "JP5", led: "LED4", name: "SIP2", on: Boolean(sip[2]) },
+    { jp: "JP6", led: "LED3", name: "SIP3", on: Boolean(sip[3]) },
   ];
 
   return (

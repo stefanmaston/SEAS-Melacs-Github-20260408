@@ -70,13 +70,13 @@ function NoteField({ value, onCommit }) {
   );
 }
 
-/* Enligt schemat: SIP0–SIP3 drar reläerna K1–K4 (JP3–JP6, LED1–LED4). SIP4–SIP7 matar de analoga
-   utgångarna JP7–JP10 (LED10–LED13). */
+/* SIP0–SIP3 följer reläernas ordning på kortet: K1–K4 är JP3–JP6, med LED1, LED2, LED4 och LED3.
+   SIP4–SIP7 matar de analoga utgångarna JP7–JP10 (LED10–LED13). */
 const RELAYS = [
-  { sip: 0, jp: "JP4" },
-  { sip: 1, jp: "JP3" },
-  { sip: 2, jp: "JP6" },
-  { sip: 3, jp: "JP5" },
+  { sip: 0, jp: "JP3" },
+  { sip: 1, jp: "JP4" },
+  { sip: 2, jp: "JP5" },
+  { sip: 3, jp: "JP6" },
 ];
 const ANALOG_OUT = [
   { sip: 4, jp: "JP7" },
@@ -393,7 +393,7 @@ export function Controls({ plant, busy, onCommand }) {
       <section className="panel">
         <h2>SIP, reläer</h2>
         <p className="muted">
-          Fyra reläutgångar på kortet: SIP0 är JP4, SIP1 är JP3, SIP2 är JP6 och SIP3 är JP5. Lysdioderna LED1–LED4
+          Fyra reläutgångar på kortet: SIP0 är JP3, SIP1 är JP4, SIP2 är JP5 och SIP3 är JP6. Lysdioderna LED1, LED2, LED4 och LED3
           följer reläerna.
         </p>
         <div className="toggles">
