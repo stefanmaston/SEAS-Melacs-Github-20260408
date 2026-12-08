@@ -2,7 +2,11 @@
 Description=Melacs SEAS dashboard
 After=network-online.target melacs-net.service melacs-modbus-proxy.service
 Wants=network-online.target melacs-net.service melacs-modbus-proxy.service
-StartLimitIntervalSec=0
+# Tre krascher på tio minuter, sedan stannar den. Vakten får starta den en gång till
+# efter att sidcachen tömts. En obegränsad omstartslinga är det som får kärnan att
+# lämna trasiga programkopior i minnet.
+StartLimitIntervalSec=600
+StartLimitBurst=3
 
 [Service]
 Type=simple
@@ -16,6 +20,7 @@ Environment=MELACS_WEB_PORT=80
 ExecStart=/usr/bin/node /opt/melacs-dashboard/server/serve.mjs
 Restart=always
 RestartSec=3
+CPUQuota=50%
 
 [Install]
 WantedBy=multi-user.target

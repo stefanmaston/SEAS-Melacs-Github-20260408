@@ -1,33 +1,139 @@
 #!/bin/sh
-# Startar om en Melacs-tjänst som har dött. Docker, Avahi, Samba, RustDesk
-# och Cockpit har egna övervakare. Att starta om dem härifrån krockar med
-# DietPi och får kärnan att hålla trasiga kopior av deras program i minnet.
+# Håller Melacs egna tjänster igång utan att mata kärnans minnesfel.
+#
+# En tjänst som kraschar får tre försök av systemd. Sedan stannar den.
+# Den här vakten startar den högst en gång per halvtimme, och tömmer sidcachen
+# först, så den nya processen läser filen från minneskortet. Docker, Avahi,
+# Samba, RustDesk, Cockpit och OpenPLC rörs inte.
 set -u
 
 log=/var/lib/melacs/guard.log
-mkdir -p /var/lib/melacs
+dir=/var/lib/melacs/guard
+mkdir -p "$dir"
 
 note() {
   printf '%s %s\n' "$(date -Is)" "$*" >>"$log"
 }
 
-restart_if_down() {
+now=$(date +%s)
+cooldown=1800
+
+cooling() {
+  if [ ! -f "$dir/cooldown" ]; then
+    return 1
+  fi
+  last=$(cat "$dir/cooldown" 2>/dev/null || echo 0)
+  [ $((now - last)) -lt "$cooldown" ]
+}
+
+: >"$dir/want"
+
+want() {
+  unit=$1
+  grep -qx "$unit" "$dir/want" 2>/dev/null && return 0
+  printf '%s\n' "$unit" >>"$dir/want"
+}
+
+recover() {
+  reason=$1
+  if [ ! -s "$dir/want" ]; then
+    return 0
+  fi
+  if cooling; then
+    note "väntar, nästa återställning tidigast om en halvtimme: $reason"
+    return 0
+  fi
+  note "återställning ($reason): tömma sidcache och starta en gång"
+  sync
+  echo 1 >/proc/sys/vm/drop_caches || note "kunde inte tömma sidcache"
+  printf '%s\n' "$now" >"$dir/cooldown"
+  while IFS= read -r unit; do
+    [ -n "$unit" ] || continue
+    systemctl reset-failed "$unit" 2>/dev/null || true
+    timeout 20 systemctl restart "$unit" || note "kunde inte starta $unit"
+  done <"$dir/want"
+}
+
+down() {
   unit=$1
   systemctl is-enabled --quiet "$unit" 2>/dev/null || return 0
   state=$(systemctl is-active "$unit" 2>/dev/null || true)
-  # Tomt svar betyder att systemd inte hann svara. Rör inte tjänsten då.
   if [ -z "$state" ]; then
     return 0
   fi
   case $state in
     active|activating|reloading) return 0 ;;
   esac
-  note "startar om $unit ($state)"
-  timeout 15 systemctl restart "$unit" || note "kunde inte starta $unit"
+  note "$unit är $state"
+  want "$unit"
+}
+
+strikes() {
+  name=$1
+  file=$dir/fail-$name
+  n=$(cat "$file" 2>/dev/null || echo 0)
+  n=$((n + 1))
+  printf '%s\n' "$n" >"$file"
+  [ "$n" -ge 3 ]
+}
+
+clear_strikes() {
+  rm -f "$dir/fail-$1"
 }
 
 port_open() {
   timeout 3 bash -c "echo >/dev/tcp/127.0.0.1/$1" 2>/dev/null
+}
+
+watch_port() {
+  unit=$1
+  port=$2
+  systemctl is-active --quiet "$unit" || return 0
+  if port_open "$port"; then
+    clear_strikes "$port"
+    return 0
+  fi
+  if strikes "$port"; then
+    note "port $port svarar inte tre gånger i rad"
+    want "$unit"
+    clear_strikes "$port"
+  fi
+}
+
+# Två mätningar i rad över halva kärnan. En frisk proxy ligger på ett par procent.
+watch_proxy_cpu() {
+  pid=$(systemctl show -p MainPID --value melacs-modbus-proxy.service 2>/dev/null || echo 0)
+  case $pid in
+    ''|0) return 0 ;;
+  esac
+  [ -r "/proc/$pid/stat" ] || return 0
+  ticks=$(awk '{print $14+$15}' "/proc/$pid/stat" 2>/dev/null || echo 0)
+  prev=$dir/cpu
+  highs=0
+  if [ -f "$prev" ]; then
+    oldpid=$(awk '{print $1}' "$prev")
+    oldticks=$(awk '{print $2}' "$prev")
+    oldnow=$(awk '{print $3}' "$prev")
+    highs=$(awk '{print $4}' "$prev")
+    [ -n "$highs" ] || highs=0
+    if [ "$oldpid" = "$pid" ] && [ "$now" -gt "$oldnow" ]; then
+      dt=$((now - oldnow))
+      used=$((ticks - oldticks))
+      if [ "$dt" -ge 20 ] && [ "$used" -gt $((dt * 50)) ]; then
+        highs=$((highs + 1))
+      else
+        highs=0
+      fi
+      if [ "$highs" -ge 2 ]; then
+        note "modbus-proxyn använder en kärna utan att göra arbete"
+        want melacs-modbus-proxy.service
+        highs=0
+      fi
+    else
+      highs=0
+    fi
+  fi
+  printf '%s %s %s %s\n' "$pid" "$ticks" "$now" "$highs" >"$prev"
 }
 
 for unit in \
@@ -36,22 +142,14 @@ for unit in \
   melacs-dashboard.service \
   melacs-discover.timer
 do
-  restart_if_down "$unit"
+  down "$unit"
 done
 
-if systemctl is-active --quiet melacs-dashboard.service; then
-  if ! port_open 80; then
-    note "port 80 svarar inte, startar om melacs-dashboard"
-    timeout 15 systemctl restart melacs-dashboard.service || note "kunde inte starta melacs-dashboard"
-  fi
-fi
+watch_port melacs-dashboard.service 80
+watch_port melacs-modbus-proxy.service 1502
+watch_proxy_cpu
 
-if systemctl is-active --quiet melacs-modbus-proxy.service; then
-  if ! port_open 1502; then
-    note "port 1502 svarar inte, startar om melacs-modbus-proxy"
-    timeout 15 systemctl restart melacs-modbus-proxy.service || note "kunde inte starta melacs-modbus-proxy"
-  fi
-fi
+recover "$(tr '\n' ' ' <"$dir/want")"
 
 if [ -f "$log" ]; then
   tail -n 200 "$log" >"$log.tmp" && mv "$log.tmp" "$log"

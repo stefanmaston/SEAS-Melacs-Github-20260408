@@ -2,7 +2,10 @@
 Description=Melacs Modbus session to the PIC32
 After=network-online.target melacs-net.service
 Wants=network-online.target melacs-net.service
-StartLimitIntervalSec=0
+# Samma tak som dashboarden. En proxy som snurrar utan att ta emot anslutningar
+# ska inte få bränna en kärna tills någon märker det.
+StartLimitIntervalSec=600
+StartLimitBurst=3
 
 [Service]
 Type=simple
@@ -15,6 +18,7 @@ Environment=MELACS_CONTROL_PORT=1504
 ExecStart=/usr/bin/node /opt/melacs-dashboard/server/modbus-proxy.mjs
 Restart=always
 RestartSec=1
+CPUQuota=50%
 
 [Install]
 WantedBy=multi-user.target
