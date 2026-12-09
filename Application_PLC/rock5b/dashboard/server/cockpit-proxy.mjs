@@ -1,4 +1,5 @@
 import https from "node:https";
+import net from "node:net";
 
 const cockpitHost = process.env.MELACS_COCKPIT_HOST || "127.0.0.1";
 const cockpitPort = Number(process.env.MELACS_COCKPIT_PORT || 9090);
@@ -20,7 +21,11 @@ export function redirectCockpitRoot(req, res) {
 }
 
 function serverName(req) {
-  return String(req.headers.host || "localhost").replace(/:\d+$/, "");
+  const host = String(req.headers.host || "localhost").replace(/:\d+$/, "");
+  const name = host.startsWith("[") ? host.slice(1, host.indexOf("]")) : host;
+  // Node tillåter inte att TLS-namnet är en IP. RustDesk öppnar sidan som 127.0.0.1.
+  if (!name || net.isIP(name)) return "localhost";
+  return name;
 }
 
 function clientIsHttps(req) {
