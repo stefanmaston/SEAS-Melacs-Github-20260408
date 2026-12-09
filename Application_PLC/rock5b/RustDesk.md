@@ -11,16 +11,15 @@ Avläst 26 oktober 2026 från kontorsnätet. Kontorets låda och datorn där är
 | ID-server | `194.103.95.171:21116` |
 | Relä | `194.103.95.171` |
 | Nyckel | `OvhWAmGh3TvGgrQ7ZGq3+bvm0wa1HJc2gOL7jo4qov4=` |
+| Lösenord | `seas` |
 
 På DietPi är klienten tjänsten `rustdesk.service`. Den startar vid boot, även när ingen är inloggad i skrivbordet. `install.sh` skriver inställningen.
 
 ## Servern
 
-Servern är kontorets låda, `192.168.68.61`, tjänsterna `rustdesksignal` och `rustdeskrelay`. Från kontorets eget nät når man `194.103.95.171`. Deco har NAT-loopback.
+Servern är kontorslådan, tjänsterna `rustdesksignal` och `rustdeskrelay`. Lådan har den fasta adressen `192.168.68.53` och svarar också på `192.168.68.61`. Deco vidarebefordrar fortfarande till `.61` och tar inte emot UPnP, så den adressen ligger kvar på samma nätverkskort. Från kontorets eget nät når man `194.103.95.171`. Deco har NAT-loopback.
 
-TCP `21115`, `21116` och `21117` är vidarebefordrade till `192.168.68.61`.
-
-TCP `21118`, TCP `21119`, UDP `21116` och UDP `21119` lyssnar på lådan. Deco tar inte emot UPnP, så de fyra läggs in för hand i Deco, mot `192.168.68.61`.
+TCP `21115`–`21119` och UDP `21116` och `21119` är vidarebefordrade till `192.168.68.61`.
 
 ## Hemma
 
@@ -34,7 +33,7 @@ Skrivbordet är en virtuell skärm, DUMMY0, 1920×1080. Firefox startar mot `htt
 
 | ID | Vad det är |
 |---|---|
-| `1200245339` | kontorets DietPi, `192.168.68.61` |
+| `1200245339` | kontorets DietPi, `192.168.68.53` och `192.168.68.61` |
 | `298650626` | hemma-datorns skrivbord |
 | `1743830741` | `root@dietpi`, hemma-lådan, senast sedd från `94.255.242.78` |
 

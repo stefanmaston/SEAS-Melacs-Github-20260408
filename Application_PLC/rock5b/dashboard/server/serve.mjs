@@ -9,7 +9,9 @@ import { fuxaDelegated, proxyFuxa, proxyFuxaUpgrade, redirectFuxaRoot } from "./
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../dist");
-const listenHost = process.env.MELACS_WEB_HOST || "0.0.0.0";
+// :: tar emot IPv6 och IPv4. Avahi publicerar melacs.local som IPv6, och en
+// webbläsare som bara provar den adressen får annars connection refused.
+const listenHost = process.env.MELACS_WEB_HOST || "::";
 const listenPort = Number(process.env.MELACS_WEB_PORT || 80);
 
 const types = {

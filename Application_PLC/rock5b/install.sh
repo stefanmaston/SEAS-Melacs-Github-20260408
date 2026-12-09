@@ -117,6 +117,8 @@ printf '%s\n' "$SITE_LABEL" > /etc/melacs/hostname
 cat > /etc/systemd/system/melacs-dashboard.service.d/site.conf << EOF
 [Service]
 Environment=MELACS_HOSTNAME=${SITE_LABEL}.local
+# Avahi kan publicera melacs.local som IPv6. Webben tar emot IPv6 och IPv4.
+Environment=MELACS_WEB_HOST=::
 EOF
 # Cockpit avvisar webbläsarens anslutning om adressen inte står här.
 # Utan det syns "connection failed" efter en lyckad inloggning.
@@ -426,6 +428,7 @@ if "options" not in {line.strip()[1:-1] for line in out if line.strip().startswi
 path.write_text("\n".join(out) + "\n")
 PY
   systemctl enable --now rustdesk.service
+  timeout 20 rustdesk --password seas >/dev/null || echo "RustDesk-lösenordet kunde inte sättas."
 else
   echo "RustDesk-klienten är inte installerad. Installera den och kör install.sh igen."
 fi
@@ -444,6 +447,7 @@ if [ -f "$OPT/data/owner-password.txt" ]; then
   echo "Service-lösenordet ligger i $OPT/data/owner-password.txt"
 fi
 echo "RustDesk       $HUB_HOST:21116"
+echo "RustDesk-lösenord seas"
 echo "Roll           $role"
 if command -v rustdesk >/dev/null 2>&1; then
   rid=$(timeout 5 rustdesk --get-id 2>/dev/null || true)
