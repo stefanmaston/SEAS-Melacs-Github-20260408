@@ -38,6 +38,7 @@ cp "$HERE/install-site.sh" \
   "$HERE/versions.env" \
   "$HERE/pin-kernel.sh" \
   "$HERE/INSTALLATION.txt" \
+  "$HERE/INSTRUKTION.md" \
   "$STAGE/"
 tar -C "$HERE/dashboard" \
   --exclude node_modules \

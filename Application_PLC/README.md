@@ -5,7 +5,7 @@ Ny, generell Melacs-linje. **Rör inte** `Application_OEM/` — den gamla OEM-fi
 | Del | Roll |
 |---|---|
 | PIC32 (`firmware_pic32`) | Alltid RTC, datalogger, I/O och Modbus-slav. Kör skyddsbild och valfri lokal styrbild (`MELACS.LOC`). Kör inte Structured Text direkt. |
-| Rock 5B (`rock5b`) | OpenPLC Runtime v4. Den övergripande styrningen programmeras i OpenPLC Editor. |
+| Rock 5B (`rock5b`) | OpenPLC Runtime v4. Den övergripande styrningen programmeras i OpenPLC Editor. Installationen och var varje program ligger står i [rock5b/INSTRUKTION.md](rock5b/INSTRUKTION.md). |
 | Kontrakt (`shared`) | Samma Modbus/IEC-register för firmware, OpenPLC och dashboard. |
 
 Utan PLC-program och utan manuell körning ligger utgångarna inaktiva: DIO av, AO0–AO2 är 0. Det är ett utgångsläge och inga spärrar. Manuell körning från melacs.local och OpenPLC blockeras inte av att skyddsbilden saknas. Loggern skriver ändå CSV med tidsstämpel.

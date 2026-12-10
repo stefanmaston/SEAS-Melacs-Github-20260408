@@ -1,5 +1,7 @@
 # Rock 5B — OpenPLC v4 + dashboard
 
+Instruktionen för den som ska installera en låda och hitta programmen vid sidan om DietPi är [INSTRUKTION.md](INSTRUKTION.md).
+
 Debian/Ubuntu/Armbian, arm64. Melacs (PIC32) är Modbus-slav; Rocken är klient och webbvärd. PIC32 sköter RTC, datalogger och I/O även när inget PLC-program är inlagt.
 
 ## OpenPLC Runtime v4

@@ -1,151 +1,28 @@
 Melacs SEAS på DietPi
 ======================
 
-Den här instruktionen hör till installationspaketet. DietPi ska redan vara
-installerad och första starten klar. Kommandot i paketet lägger sedan in
-Node, Docker, OpenPLC Runtime, FUXA, RustDesk, webbsidan och kopplingen
-till Melacs7. Lådan startar dem själv när strömmen kommer tillbaka.
+Den utförliga instruktionen ligger i INSTRUKTION.md i samma katalog.
+På GitHub är sidan Application_PLC/rock5b/INSTRUKTION.md i grenen
+pic32-realtime.
 
-Paketet kan installeras på ett annat nät än det det byggdes på. Någon
-annan än den som byggde det kan göra installationen.
+Kort sagt
+---------
 
-Det som behövs
---------------
+DietPi ska vara installerad och första starten klar. Routern ska dela
+ut en adress och ha internet. Sedan, som root:
 
-- Rock 5B med DietPi på SD-kortet.
-- Nätverkskabel till platsens switch.
-- Melacs7 i samma switch. Kortets adress är 192.168.1.160.
-- Internet via platsens router, första gången paketet körs.
-- En dator på samma nät, för att kopiera paketet och sedan öppna sidan.
+    curl -fsSL https://raw.githubusercontent.com/stefanmaston/SEAS-Melacs-Github-20260408/main/Application_PLC/rock5b/melacs-install.sh | bash
 
-1. DietPi
+Sidan öppnas på http://melacs.local/ från en dator i samma switch.
+Melacs7 är kortet 192.168.1.160 och har ingen webbsida.
+Platsens nät får inte vara 192.168.1.0/24.
 
-Flasha DietPi för Rock 5B med Balena Etcher. Starta lådan med nätverkskabeln
-i platsens switch och gör klart DietPi:s första start. Routern ska dela ut
-en adress med DHCP.
+Ett färdigt paket installeras i stället med:
 
-Logga in som root. På en ny DietPi är lösenordet dietpi tills det byts vid
-första starten.
-
-2. Kablar
-
-Sätt Rocken och Melacs7 i samma switch och samma VLAN. Switchens
-klientisolering ska vara av. Kortet ska inte sitta bakom en egen router.
-
-Kortet använder 192.168.1.160. Platsens nät får inte vara 192.168.1.0/24.
-Många hemmaroutrar använder just det nätet. Byt då platsens LAN i routern,
-till exempel till 192.168.50.0/24, innan installationen körs.
-
-3. Kopiera paketet
-
-Hela mappen ska över till lådan, med skript, dashboard, sd_pack och den
-här filen. På lådan, som root:
-
-    scp -r "SEAS melacs OpenPLC" root@LÅDANS-ADRESS:/root/
-
-Byt LÅDANS-ADRESS mot den adress routern har gett lådan. Hemma är den
-192.168.50.60. Mappen kan också läggas på ett USB-minne som sticks i Rocken.
-
-4. Installera
-
-På lådan, som root, gå in i mappen och kör:
-
-    cd "/root/SEAS melacs OpenPLC"
     sh install-site.sh
 
-En ensam låda heter sedan melacs. Finns redan en låda med det namnet på
-samma nät, ge den nya ett platsnamn med bokstäver a–z, siffror och
-bindestreck:
+Andra lådan på samma nät:
 
     sh install-site.sh lillang
 
-Den lådan heter då melacs-lillang.
-
-Första gången hämtas programmen från nätet. Versionerna ligger fast i
-versions.env. Installationen tar en stund. Avslutas den med ett fel,
-rätta felet och kör samma kommando igen.
-
-5. Öppna sidan
-
-När installationen är klar skriver den ut två adresser. Öppna den i en
-webbläsare på en dator som sitter i samma switch:
-
-    http://melacs.local/
-
-Användes ett platsnamn blir det till exempel:
-
-    http://melacs-lillang.local/
-
-Namnet gäller på samma switch och samma VLAN. Från ett annat nät, bakom
-en annan router, används DHCP-adressen som installationen också skriver
-ut, till exempel:
-
-    http://192.168.50.60/
-
-Reservera den adressen i routern om den ska ligga stilla. Ingen port
-behöver öppnas i routern. Sidan fungerar när internet är nere. RustDesk
-är bara fjärrhjälp och ringer själv ut.
-
-6. Cockpit
-
-Cockpit visas i fliken Cockpit, på samma sida som resten av Melacs.
-Sidan tar inte emot Cockpits inloggning och skriver inte om den. Logga in
-där som root med lösenordet seas. Efter fem minuter utan aktivitet
-loggar Cockpit ut. Före paketet är DietPi:s lösenord fortfarande dietpi.
-
-Paketet startar inloggningstjänsten som Cockpit behöver och släpper in root.
-
-7. OpenPLC Editor
-
-Editorn är ett program på en dator, inte en sida i lådan. Öppna mappen
-sd_pack i OpenPLC Editor 4. Välj OpenPLC Runtime v4 mot melacs.local
-port 8443. Användes ett platsnamn, peka på det namnet i stället, till
-exempel melacs-lillang.local.
-
-8. Kärna
-
-Rock 5B ska köra kärnan 6.1, paketet linux-image-vendor-rk35xx. Det är
-den linje Radxa använder i sin officiella avbild och som Armbian märker
-som stabil. Grenarna current och edge, bland annat 6.18, installeras inte.
-
-Varje installation och varje uppdatering kör pin-kernel.sh. Spärren ligger
-kvar efteråt, så en senare apt- eller DietPi-uppdatering kan inte byta in
-en testkärna. Första gången spärren läggs in ska lådan startas om en gång.
-Därefter ligger den kvar på 6.1.
-
-Processorfrekvens
-
-pin-kernel.sh låter processorn byta frekvens efter last med governorn
-schedutil, men bara mellan 408 och 1008 MHz (CONFIG_CPU_GOVERNOR,
-CONFIG_CPU_MAX_FREQ och CONFIG_CPU_MIN_FREQ i /boot/dietpi.txt). Alla
-frekvenser i det spannet har samma spänning, 675 mV, så ingen regulator
-behöver byta spänning. Ett spänningsbyte över I2C som hänger ger för låg
-spänning för frekvensen: program kraschar och systemd kan frysa.
-Kärnans temperaturskydd gäller som vanligt. Inställningen gäller från
-nästa start. Ingen omstart görs av installationen för den skull.
-
-Uppdatera
----------
-
-Kopiera det nya paketet till lådan och kör samma kommando igen. Samma
-kommando låser kärnan till 6.1 om den inte redan är det. Logg, lösenord
-och licens på lådan ligger kvar. DietPi själv uppdateras med dietpi-update.
-Den uppdateringen kan inte lägga in current- eller edge-kärnan.
-
-Om installationen stannar
--------------------------
-
-Platsens nät är 192.168.1.0/24.
-    Byt LAN i routern och kör sh install-site.sh igen.
-
-Sidan går inte att öppna med melacs.local.
-    Använd DHCP-adressen som skrevs ut. Datorn ska sitta i samma switch
-    som lådan.
-
-Melacs7 syns inte.
-    Kortet och Rocken ska sitta i samma switch, samma VLAN, utan
-    klientisolering. Kortet är 192.168.1.160.
-
-Cockpit säger fel lösenord.
-    Använd root och seas i fliken Cockpit. Sidans inloggning är
-    en annan.
+Den heter då melacs-lillang och öppnas på http://melacs-lillang.local/.
