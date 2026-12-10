@@ -1,83 +1,83 @@
-# Solfält med Challenger
+# Solar field with Challenger
 
-Plan för hur Challenger-noder sitter i ett solfält, hur de pratar med varandra och hur scada ritas från registrerade platser. Skriven 15 november 2026.
+Plan for how Challenger nodes sit in a solar field, how they talk to each other, and how scada is drawn from registered places. Written 15 November 2026.
 
-Det som kör i dag är en ensam Challenger som WiFi-Modbus-slav mot hemmalådan. Mesh, programutdelning och scada-rutnätet i det här dokumentet är inte byggt.
+What runs today is a single Challenger as a WiFi Modbus slave against the home box. The mesh, the program distribution and the scada grid in this document are not built.
 
-## Roller
+## Roles
 
-ESP32-C6 på Challenger+ RP2350 har WiFi, Bluetooth LE och 802.15.4 på samma 2,4 GHz-radio. De tre ska inte köras samtidigt på varje nod.
+The ESP32-C6 on the Challenger+ RP2350 has WiFi, Bluetooth LE and 802.15.4 on the same 2.4 GHz radio. The three should not run at the same time on every node.
 
-| Nod | Radio | Uppgift |
+| Node | Radio | Task |
 |---|---|---|
-| Hektarmaster | WiFi uppåt, 802.15.4 nedåt | En per hektar. Tar emot program och styrning från SEAS och delar ut det i fältet. |
-| Strängrouter | 802.15.4 | En per sträng. Vidaresänder bara inom sin sträng. |
-| Radnod | 802.15.4 | En per rad i strängen. Mäter och styr sin följare. Pratar med sin strängrouter. |
-| Service | Bluetooth LE | Bredvid en följare, när någon står vid kortet. Inte bärare av fältnätet. |
+| Hectare master | WiFi upwards, 802.15.4 downwards | One per hectare. Receives the program and the control from SEAS and distributes it in the field. |
+| String router | 802.15.4 | One per string. Forwards only inside its string. |
+| Row node | 802.15.4 | One per row in the string. Measures and controls its tracker. Talks to its string router. |
+| Service | Bluetooth LE | Beside a tracker, when someone is standing at the board. Not a carrier of the field network. |
 
-Mesh-nätet i fältet går på 802.15.4. WiFi används bara av hektarmastern, upp mot den lokala SEAS. Ett löv som både mäter och kör WiFi delar samma radio.
+The mesh in the field runs on 802.15.4. WiFi is used only by the hectare master, up towards the local SEAS. A leaf that both measures and runs WiFi shares the same radio.
 
-Åttahundra noder ska inte alla vidaresända varandras trafik. 41 rader och 21 strängar ger 861 platser. Omkring 800 noder per hektar är alltså en nod per rad och sträng. Ett större fält är fler hektar.
+Eight hundred nodes should not all forward each other's traffic. 41 rows and 21 strings give 861 places. About 800 nodes per hectare is therefore one node per row and string. A larger field is more hectares.
 
-SEAS central ska övervaka alla lokala nät. Kontorets DietPi, `192.168.68.61`, ska anpassas så att den blir den lådan. Varje lokal SEAS pratar med hektarmastrarna i sitt nät. Hemmalådan `192.168.50.60` är den lokala SEAS tills kontoret har tagit över centralen.
+SEAS central is to watch every local network. The office DietPi, `192.168.68.61`, is to be adapted so that it becomes that box. Each local SEAS talks to the hectare masters on its network. The home box `192.168.50.60` is the local SEAS until the office has taken over the central.
 
-## Plats
+## Place
 
-Varje kort har ett serienummer och en plats. Serienumret följer kretsen. Platsen följer följaren.
+Each board has a serial number and a place. The serial number follows the chip. The place follows the tracker.
 
-| Fält | Intervall | Betydelse |
+| Field | Range | Meaning |
 |---|---|---|
-| `serial` | unikt | Kortets eget nummer. Byts när kretsen byts. |
-| `hectare` | 0–1000000 | Vilket fält. |
-| `string` | 0–20 | Vilken sträng i hektaren. |
-| `row` | 0–40 | Vilken följare i strängen. |
-| `role` | master, router, leaf | Hektarmaster, strängrouter eller radnod. |
+| `serial` | unique | The board's own number. Changes when the chip is replaced. |
+| `hectare` | 0–1000000 | Which field. |
+| `string` | 0–20 | Which string in the hectare. |
+| `row` | 0–40 | Which tracker in the string. |
+| `role` | master, router, leaf | Hectare master, string router or row node. |
 
-Platsnyckeln är `hectare / string / row`. En plats har ett serienummer. Ett serienummer upptar en plats. Byts kortet behåller platsen sina nummer och får det nya serienumret.
+The place key is `hectare / string / row`. A place has one serial number. A serial number occupies one place. When the board is replaced, the place keeps its numbers and receives the new serial number.
 
-Ett serienummer utan hektar, sträng och rad är oregistrerat. Det styr ingenting och ritas inte in i fältbilden.
+A serial number without hectare, string and row is unregistered. It controls nothing and is not drawn into the field picture.
 
 ## Scada
 
-Sunthetics ska visa driften i varje enskild solfångare. Det är många noder, och det är ett krav. Ett hektarsnitt, ett medelvärde eller en ensam summa räcker inte. Varje plats ska kunna öppnas för sig: går följaren, vad mäter den, och vilket fel den har.
+Sunthetics is to show the operation of every single collector. There are many nodes, and that is a requirement. A hectare average, a mean value or a single sum is not enough. Each place must be openable on its own: whether the tracker is moving, what it measures, and which fault it has.
 
-Bilden byggs från registret, inte från IP-adress. Hektarmastern skickar upp driften för varje serienummer. SEAS ritar den på platsen `hectare / string / row`.
+The picture is built from the register, not from the IP address. The hectare master sends up the operation for each serial number. SEAS draws it at the place `hectare / string / row`.
 
-- En vy per hektar.
-- Kolumn är sträng 0–20.
-- Rad är rad 0–40.
-- En fylld cell visar länk, mätvärde och fel för den platsen.
-- Tomma platser ritas tomma.
-- Hektarmastern märks i sin cell.
-- Oregistrerade serienummer ligger i en egen lista tills de får plats.
+- One view per hectare.
+- A column is string 0–20.
+- A row is row 0–40.
+- A filled cell shows link, measurement and fault for that place.
+- Empty places are drawn empty.
+- The hectare master is marked in its cell.
+- Unregistered serial numbers sit in their own list until they are given a place.
 
-FUXA-sidan för en anläggning ritas inte för hand med ett kort per nod. Rutnätet kommer ur registret när noderna läses in.
+The FUXA page for a plant is not drawn by hand with one card per node. The grid comes from the register when the nodes are read in.
 
 ## Program
 
-Ny kod laddas sällan, och inte med USB vid varje följare.
+New code is loaded rarely, and not with USB at every tracker.
 
-1. SEAS lägger programbilden hos hektarmastern.
-2. Mastern skickar en sträng i taget.
-3. Noden behåller det gamla programmet tills det nya har startat och svarat med sin version.
-4. En nod som inte svarar lämnas kvar på det gamla programmet.
-5. Nästa sträng startar först när den pågående är klar eller markerad som avbruten.
+1. SEAS places the program image at the hectare master.
+2. The master sends one string at a time.
+3. The node keeps the old program until the new one has started and answered with its version.
+4. A node that does not answer is left on the old program.
+5. The next string starts only when the current one is finished or marked as aborted.
 
-Tills mesh-utdelningen finns laddas programmet med USB, som i [firmware_challenger/README.md](../firmware_challenger/README.md). Det sparade programmet ligger kvar efter strömavbrott.
+Until mesh distribution exists, the program is loaded with USB, as in [firmware_challenger/README.md](../firmware_challenger/README.md). The saved program remains after a power loss.
 
-## Driftgräns
+## Operating limit
 
-Radnoden har inget eget styrprogram i den här planen. Försvinner länken till mastern stannar utgångarna. För en långsam följare är det ett godtagbart stopp. För snabb reglering eller för en säkerhetsfunktion ska skyddet sitta lokalt och trådbundet, som på Melacs7.
+The row node has no control program of its own in this plan. If the link to the master disappears, the outputs stop. For a slow tracker that is an acceptable stop. For fast control, or for a safety function, the protection must sit locally and be hard-wired, as on the Melacs7.
 
-Modbus TCP som den ensamma labbnoden använder i dag har inget lösenord. Den som redan är inne på samma WiFi kan läsa ingångar och skriva utgångar. Fältnoderna ska inte ligga öppna på anläggningens WiFi. De når SEAS genom hektarmastern.
+Modbus TCP, as the single lab node uses today, has no password. Anyone already on the same WiFi can read inputs and write outputs. The field nodes must not lie open on the plant WiFi. They reach SEAS through the hectare master.
 
-## Det som finns
+## What exists
 
-Hemmalådans Challenger är registrerad som WiFi I/O på `192.168.50.22`, port 502, slav 1. OpenPLC på `192.168.50.60` är master. Dashboarden visar den i översiktens kedja under SEAS. Den har inget serienummer, ingen hektar, sträng eller rad, och ingen mesh.
+The home box's Challenger is registered as WiFi I/O at `192.168.50.22`, port 502, slave 1. OpenPLC at `192.168.50.60` is the master. The dashboard shows it in the overview chain under SEAS. It has no serial number, no hectare, string or row, and no mesh.
 
-## Nästa bygge
+## Next build
 
-1. Lägg `serial`, `hectare`, `string`, `row` och `role` på ett registrerat kort.
-2. Rita hektarens rutnät i översikten från de fälten.
-3. Välj 802.15.4-stack på ESP32-C6 och låt hektarmastern vara den enda noden med WiFi.
-4. Först därefter: programbild från mastern, en sträng i taget, med det gamla programmet kvar tills det nya svarar.
+1. Put `serial`, `hectare`, `string`, `row` and `role` on a registered board.
+2. Draw the hectare grid in the overview from those fields.
+3. Choose an 802.15.4 stack on the ESP32-C6 and let the hectare master be the only node with WiFi.
+4. Only after that: a program image from the master, one string at a time, with the old program kept until the new one answers.

@@ -1,33 +1,33 @@
-# Melacs SEAS PLC — funktion
+# Melacs SEAS PLC — how it is meant to work
 
-Melacs SEAS PLC är en egen låda med en egen webbsida. Kontona för åtkomst utifrån ligger i samma molntjänst som SEAS-webben. Användaren behöver bara en webbläsare.
+Melacs SEAS PLC is its own box with its own web page. Accounts for access from outside live in the same cloud service as the SEAS web. The user needs only a browser.
 
-## Leverans
+## Delivery
 
-Varje levererad anläggning är en egen installation. På det lokala nätet öppnar man lådans adress, loggar in med lösenordet som följer med leveransen och byter det vid första inloggningen. Det fungerar på dator, platta och mobil utan extra program, och det fungerar även när internet är nere.
+Each delivered plant is its own installation. On the local network you open the box address, log in with the password that came with the delivery, and change it at the first login. It works on a computer, a tablet and a phone without extra software, and it works when the internet is down.
 
-## Programmet
+## The program
 
-Programmet ligger i en egen katalog med egna tjänster: webbsidan, kopplingen till kortet och OpenPLC. Uppdateringar av DietPi, Cockpit eller systemet rör inte den katalogen, och Melacs uppdateras som ett eget paket.
+The program lives in its own directory with its own services: the web page, the link to the board, and OpenPLC. Updates of DietPi, Cockpit or the system do not touch that directory, and Melacs is updated as its own package.
 
-## Licens
+## Licence
 
-OpenPLC startar först när licenskoden från leveransen är inskriven. Koden är signerad och kontrolleras på lådan, så den gäller även utan kontakt med molnet. Den är lådans rätt att köra anläggningen. Den är inte ett användarlösenord.
+OpenPLC starts only after the licence code from the delivery has been entered. The code is signed and checked on the box, so it is valid without contact with the cloud. It is the box's right to run the plant. It is not a user password.
 
-## Åtkomst utifrån
+## Access from outside
 
-För åtkomst från andra länder används SEAS-webben, som redan har inloggning på Vercel. Ägaren bjuder in med e-post. Den inbjudna skapar sitt lösenord och ser bara de anläggningar den blivit tillagd på. Samma person kan ha tillgång till flera lådor, och varje låda kan ha flera användare.
+Access from other countries uses the SEAS web, which already has login on Vercel. The owner invites by email. The invited person creates a password and sees only the plants they were added to. The same person can have access to several boxes, and each box can have several users.
 
-Lådan ringer själv upp molnet. Besökarens webbläsare pratar med SEAS-sidan, och sidan når rätt låda den vägen. Ingen port öppnas i kundens router, och inget extra program installeras hos användaren.
+The box calls the cloud itself. The visitor's browser talks to the SEAS page, and the page reaches the right box that way. No port is opened in the customer's router, and no extra program is installed for the user.
 
-## Behörighet
+## Permission
 
-Standardlösenordet gäller bara på det lokala nätet. På avstånd loggar man in med det inbjudna kontot.
+The default password applies only on the local network. From a distance you log in with the invited account.
 
-Den som bara ska se värden och den som får styra reläer är två olika behörigheter.
+The person who may only see values and the person who may operate the relays are two different permissions.
 
-## Läge
+## What is in place
 
-På lådan finns den lokala webbsidan, inloggningen, behörigheterna för att läsa respektive styra, och licenskontrollen som måste vara gjord innan OpenPLC startar. Ett ägarkonto ligger bredvid leveranslösenordet och kan inte tas bort av de andra kontona.
+On the box there is the local web page, the login, the permissions for reading and for operating, and the licence check that must be done before OpenPLC starts. An owner account sits beside the delivery password and cannot be removed by the other accounts.
 
-Byte av lösenord vid första inloggningen, inbjudan via SEAS-webben och uppringningen till molnet är inte byggda än.
+Changing the password at the first login, invitation through the SEAS web, and the call-out to the cloud are not built yet.

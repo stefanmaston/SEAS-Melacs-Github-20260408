@@ -1,48 +1,48 @@
-Melacs SEAS — OpenPLC-projekt
+Melacs SEAS — OpenPLC project
 
-Packa upp MELACS.ZIP på datorn. Öppna mappen i OpenPLC Editor 4.
-Editorn är ett program på datorn. Den finns inte som en sida i webbläsaren.
+Unpack MELACS.ZIP on a computer. Open the directory in OpenPLC Editor 4.
+The editor is a program on the computer. It is not a page in the browser.
 
-Runtime på Rock 5B
-  Adress melacs.local
+Runtime on the Rock 5B
+  Address melacs.local
   Port 8443, https
-  Välj OpenPLC Runtime v4. Editorn frågar efter runtime-kontot.
+  Choose OpenPLC Runtime v4. The editor asks for the runtime account.
 
-Melacs är Modbus-slav
-  192.168.1.160 port 502, slav 1
-  Kartan i editorn är devices/remote/Melacs.json
-  Samma karta för runtime ligger i runtime/modbus_master.json
-  Registernamnen står i register_map.json
+Melacs is the Modbus slave
+  192.168.1.160 port 502, slave 1
+  The map in the editor is devices/remote/Melacs.json
+  The same map for the runtime is in runtime/modbus_master.json
+  The register names are in register_map.json
 
-Programmet main håller H1_DIS och H2_DIS på TRUE.
-TRUE betyder att H-bryggorna JP18 och JP19 är av.
-Släpp spärren bara när drivningen ska vara på.
+The program main holds H1_DIS and H2_DIS at TRUE.
+TRUE means the H-bridges JP18 and JP19 are off.
+Release the inhibit only when the drive should be on.
 
-Kortet lämnar de fysiska utgångarna inaktiva tills en master har skrivit
-inom de senaste 50 PLC-svepen och safe_mode (%MW0) är 0. En skyddsbild
-krävs inte. Finns en giltig sådan i PIC32 lägger den sina spärrar ovanpå.
-1 i safe_mode betyder inaktiva utgångar.
+The board leaves the physical outputs inactive until a master has written
+within the last 50 PLC scans and safe_mode (%MW0) is 0. A protect image
+is not required. If a valid one is present in the PIC32, it lays its
+inhibits on top. 1 in safe_mode means inactive outputs.
 
-Säkerhetsrelaterad POU
-  Kryssa i Melacs skyddsmärkning (Application_PLC/editor).
-  Märket är kommentaren (* @MELACS SAFETY *) överst i POU-filen
-  och namnet i project.json under melacs.safetyRelated.
-  guard är märkt. main är vanlig styrning mot OpenPLC Runtime.
-  Bygg bilden med tools/compile_protect.py och lägg den i PIC32
-  via --upload. Bilden kan bara spärra utgångar.
-  Nödstopp och tryckvakt är hårdkopplade, se docs/Sakerhetskrets.md.
+Safety-related POU
+  Tick the Melacs protect marking (Application_PLC/editor).
+  The mark is the comment (* @MELACS SAFETY *) at the top of the POU file
+  and the name in project.json under melacs.safetyRelated.
+  guard is marked. main is ordinary control towards OpenPLC Runtime.
+  Build the image with tools/compile_protect.py and put it in the PIC32
+  with --upload. The image can only inhibit outputs.
+  Emergency stop and the pressure switch are hard-wired, see docs/Sakerhetskrets.md.
 
-Lokal styr-POU
-  Märket är (* @MELACS LOCAL *). local är en LM35-termostat på AD0
-  som slår SIP1 (elvärme) under 20 °C och släpper över 22 °C.
-  Bygg med python3 tools/compile_local.py sd_pack -o MELACS.LOC
-  och lägg MELACS.LOC på det här kortet. PIC32 kör den vid start,
-  även utan OpenPLC Runtime. OpenPLC får inte skriva de utgångar
-  den lokala POU:n äger; övriga utgångar är oförändrade.
+Local control POU
+  The mark is (* @MELACS LOCAL *). local is an LM35 thermostat on AD0
+  that closes SIP1 (electric heat) below 20 °C and releases it above 22 °C.
+  Build with python3 tools/compile_local.py sd_pack -o MELACS.LOC
+  and put MELACS.LOC on this board. The PIC32 runs it at start,
+  even without OpenPLC Runtime. OpenPLC must not write the outputs
+  the local POU owns; the other outputs are unchanged.
 
-MELACS.LOC är den lokala styrbilden. Saknas filen körs ingen lokal POU.
-MELACS.CSV på det här kortet är dataloggen. Nya rader läggs sist. Låt filen ligga kvar.
-MELACS.BAK är samma logg med en ny rad högst en gång i timmen. Den filen byts inte ut.
-MELACS.SAF är säkerhetshändelser. Rock 5B hämtar dem och kvitterar, så en nätglitch tappar dem inte.
-README.TXT och MELACS.ZIP skrivs bara om de saknas.
-Ta bort zip-filen och starta om kortet om paketet ska skrivas igen.
+MELACS.LOC is the local control image. If the file is missing, no local POU runs.
+MELACS.CSV on this board is the datalog. New rows are appended. Leave the file in place.
+MELACS.BAK is the same log with one new row at most once an hour. That file is not replaced.
+MELACS.SAF is safety events. The Rock 5B fetches them and acknowledges them, so a network glitch does not drop them.
+README.TXT and MELACS.ZIP are written only if they are missing.
+Delete the zip and restart the board if the package should be written again.

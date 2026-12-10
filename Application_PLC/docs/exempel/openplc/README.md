@@ -1,8 +1,8 @@
-# Exempel för OpenPLC (körs på Rock 5B)
+# Examples for OpenPLC (runs on the Rock 5B)
 
-Filerna är fulla program i strukturerad text. Deklarationerna är kopierade från
-`sd_pack/pous/programs/main.st`, så adresserna stämmer med `modbus_master.json`. Ta bara med de
-variabler programmet använder. Oanvända variabler gör inget, men programmet blir lättare att läsa.
+The files are complete programs in structured text. The declarations are copied from
+`sd_pack/pous/programs/main.st`, so the addresses match `modbus_master.json`. Include only the
+variables the program uses. Unused variables do nothing, but the program is easier to read without them.
 
-De är inte provkörda i en kompilator här. De bygger på OpenPLC Editor 4, och den kompilerar dem när
-du trycker Compile. Felmeddelanden syns då i Editorns logg.
+They have not been trial-compiled here. They are written for OpenPLC Editor 4, and it compiles them when
+you press Compile. Error messages then appear in the editor log.

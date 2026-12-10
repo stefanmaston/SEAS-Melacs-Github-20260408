@@ -1,28 +1,28 @@
-Melacs SEAS på DietPi
-======================
+Melacs SEAS on DietPi
+=====================
 
-Den utförliga instruktionen ligger i INSTRUKTION.md i samma katalog.
-På GitHub är sidan Application_PLC/rock5b/INSTRUKTION.md i grenen
-pic32-realtime.
+The full instruction is INSTRUCTION.md in this directory.
+On GitHub the page is Application_PLC/rock5b/INSTRUCTION.md on the
+pic32-realtime branch.
 
-Kort sagt
----------
+In short
+--------
 
-DietPi ska vara installerad och första starten klar. Routern ska dela
-ut en adress och ha internet. Sedan, som root:
+DietPi must be installed and the first start finished. The router must
+hand out an address and have internet. Then, as root:
 
     curl -fsSL https://raw.githubusercontent.com/stefanmaston/SEAS-Melacs-Github-20260408/main/Application_PLC/rock5b/melacs-install.sh | bash
 
-Sidan öppnas på http://melacs.local/ från en dator i samma switch.
-Melacs7 är kortet 192.168.1.160 och har ingen webbsida.
-Platsens nät får inte vara 192.168.1.0/24.
+The page opens at http://melacs.local/ from a computer on the same switch.
+The Melacs7 is the board at 192.168.1.160 and has no web page.
+The site network must not be 192.168.1.0/24.
 
-Ett färdigt paket installeras i stället med:
+A prepared package is installed instead with:
 
     sh install-site.sh
 
-Andra lådan på samma nät:
+A second box on the same network:
 
     sh install-site.sh lillang
 
-Den heter då melacs-lillang och öppnas på http://melacs-lillang.local/.
+That box is named melacs-lillang and opens at http://melacs-lillang.local/.

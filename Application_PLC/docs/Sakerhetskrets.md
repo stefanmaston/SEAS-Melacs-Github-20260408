@@ -1,38 +1,38 @@
-# Säkerhetskrets
+# Safety circuit
 
-Kretsen faller till av när spänningen försvinner, när en ledare bryts och när 1 kHz-avbrottet slutar pulsa. Att H-bryggorna ska leda kräver att hårdslingan är sluten och att PIC32 aktivt släpper DIS. OpenPLC och en senare AI skriver bara Modbus-bilden. De har ingen ledning till reläspolen.
+The circuit drops to off when the voltage disappears, when a conductor breaks, and when the 1 kHz interrupt stops pulsing. For the H-bridges to conduct, the hardware loop must be closed and the PIC32 must actively release DIS. OpenPLC and a later AI write only the Modbus image. They have no wire to the relay coil.
 
-Den här beskrivningen är topologin. En anläggning som kan skada en person behöver dessutom ett säkerhetsrelä med känt B10d och en beräkning mot ISO 13849. PIC32-koden är skyddsfunktionerna i styrningen. Den ersätter inte reläet.
+This description is the topology. A plant that can injure a person also needs a safety relay with a known B10d and a calculation against ISO 13849. The PIC32 code is the protect functions in the control system. It does not replace the relay.
 
-## Hårdslinga
+## Hardware loop
 
-Alla kontakter i slingan är slutna i friskt läge. Spolen på säkerhetsreläet K1 är dragen bara när hela slingan är sluten. PIC32 har inget GPIO mot den spolen.
+Every contact in the loop is closed in the healthy state. The coil of safety relay K1 is energised only when the whole loop is closed. The PIC32 has no GPIO to that coil.
 
-Slingan, i serie:
+The loop, in series:
 
-1. Styrsystemets hjälpspänning.
-2. Nödstopp. Kontakten öppnar när stoppet är intryckt.
-3. Tryckvakt. Kontakten öppnar vid övertryck.
-4. Kontakt från saknad-puls-detektorn. Den öppnar när pulsen uteblir.
-5. Spolen på K1.
-6. Återledning.
+1. The control system's auxiliary supply.
+2. Emergency stop. The contact opens when the stop is pressed.
+3. Pressure switch. The contact opens on overpressure.
+4. Contact from the missing-pulse detector. It opens when the pulse is absent.
+5. The coil of K1.
+6. The return conductor.
 
-K1 har en normalt öppen kraftkontakt i serie med matningen till H-bryggorna JP18 och JP19. När spolen släpper försvinner kraften till bryggorna, oavsett vad DIS-benen gör. Kvittering av K1 är manuell på reläet, efter att nödstopp och tryckvakt har återgått. Kvittering via Modbus (holding 300) släpper bara PIC32:s driftförregling.
+K1 has a normally open power contact in series with the supply to the H-bridges JP18 and JP19. When the coil releases, power to the bridges disappears, whatever the DIS pins do. Acknowledgement of K1 is manual on the relay, after the emergency stop and the pressure switch have returned. Acknowledgement over Modbus (holding 300) releases only the PIC32's operating interlock.
 
-En spegelkontakt från K1 får läsas av HMI:t. Den läsningen styr inte spolen.
+A mirror contact from K1 may be read by the HMI. That reading does not drive the coil.
 
-## Saknad puls
+## Missing pulse
 
-Timer1-avbrottet på PIC32 är 1 kHz. Varje avbrott växlar en puls-fas (`protect_kick_tick`). Detektorn på säkerhetskortet ska släppa sin kontakt om ingen flank kommit på 10 ms. Pulsledningen hör till säkerhetskortet. Den är inte ett processutgångsben på R3A, och fast program får inte använda DIO eller SIP som spolmatning.
+The Timer1 interrupt on the PIC32 is 1 kHz. Each interrupt toggles a pulse phase (`protect_kick_tick`). The detector on the safety board must release its contact if no edge has arrived for 10 ms. The pulse wire belongs to the safety board. It is not a process output pin on R3A, and fixed software must not use DIO or SIP as the coil supply.
 
-Tills pulsledningen är dragen ska detektorns kontakt i slingan vara en bygel, och programmet ändå tvinga bryggorna av om 10 ms-svepet uteblir i mer än 100 ms. Det gör 1 kHz-avbrottet själv, via `fast_ctrl_note_time` och `fast_ctrl_sweep_kick`. En pinne som fastnat kan inte hålla K1 dragen, eftersom spolen inte går via PIC32.
+Until the pulse wire is connected, the detector's contact in the loop should be a jumper, and the program must still force the bridges off if the 10 ms scan is absent for more than 100 ms. The 1 kHz interrupt does that itself, through `fast_ctrl_note_time` and `fast_ctrl_sweep_kick`. A stuck pin cannot keep K1 energised, because the coil does not go through the PIC32.
 
 ## DIS
 
-H1_DIS är RA14 och H2_DIS är RA15. Hög nivå betyder brygga av, samma som `safe_outputs`.
+H1_DIS is RA14 and H2_DIS is RA15. A high level means the bridge is off, the same as `safe_outputs`.
 
-Dra 10 kΩ från vardera DIS-ben till 3,3 V. Vid reset är benen högimpediva, och upphämtningen håller då bryggan av. PIC32 drar benet lågt bara när den aktivt släpper på drivningen. Både reläkontakten och DIS måste vara i körläge för att bryggan ska leda.
+Pull 10 kΩ from each DIS pin to 3.3 V. At reset the pins are high impedance, and the pull-up then holds the bridge off. The PIC32 pulls the pin low only when it actively releases the drive. Both the relay contact and DIS must be in the run state for the bridge to conduct.
 
-## Skyddsfunktioner
+## Protect functions
 
-Funktioner som märks säkerhetsrelaterade i OpenPLC-projektet kompileras till en bild som PIC32 kör. Bilden kan bara hålla utgångar i säkert läge. Den kan inte dra K1 och inte maskeras från holding 301–304. Saknas bilden, är kontrollsumman fel eller tar ett varv mer än 64 instruktioner, gäller `safe_outputs()`.
+Functions marked safety-related in the OpenPLC project are compiled to an image that the PIC32 runs. The image can only hold outputs in the safe state. It cannot energise K1 and it cannot be masked from holding 301–304. If the image is missing, the checksum is wrong, or one turn takes more than 64 instructions, `safe_outputs()` applies.
